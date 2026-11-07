@@ -8,6 +8,7 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { RealtimeBus } from "../realtime/realtime-bus";
 import { LobbyJobsService } from "./lobby-jobs.service";
 import { SettingsService } from "../settings/settings.service";
+import { RatingsService } from "../ratings/ratings.service";
 import { isActiveStatus, lobbyInclude, toLobbyView } from "./lobby.presenter";
 import {
   checkActiveLobbyLimit,
@@ -28,6 +29,7 @@ export class LobbiesService {
     private readonly notifications: NotificationsService,
     private readonly bus: RealtimeBus,
     private readonly jobs: LobbyJobsService,
+    private readonly ratings: RatingsService,
   ) {}
 
   async list(q: LobbiesListQuery, actor: Actor) {
@@ -73,19 +75,21 @@ export class LobbiesService {
       orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       ...cursorArgs(q),
     });
-    return toPage(rows, q.limit, (row) => toLobbyView(row, actor));
+    const rep = await this.ratings.reputationFor(rows.map((r) => r.hostId));
+    return toPage(rows, q.limit, (row) => toLobbyView(row, actor, rep.get(row.hostId)?.good));
   }
 
   async get(id: string, actor: Actor) {
     const row = await this.prisma.lobby.findUnique({ where: { id }, include: lobbyInclude(actor.id) });
     if (!row) throw new NotFoundException("Lobby not found");
+    const rep = await this.ratings.reputationFor([row.hostId]);
     const members = await this.prisma.lobbyMember.findMany({
       where: { lobbyId: id, leftAt: null },
       orderBy: { joinedAt: "asc" },
       select: { userId: true, joinedAt: true, user: { select: { profile: { select: { displayName: true, avatarUrl: true } } } } },
     });
     return {
-      ...toLobbyView(row, actor),
+      ...toLobbyView(row, actor, rep.get(row.hostId)?.good),
       members: members.map((m) => ({
         userId: m.userId,
         displayName: m.user.profile?.displayName ?? null,
@@ -201,7 +205,7 @@ export class LobbiesService {
         // REP-01: everyone still in the lobby is asked to rate their teammates.
         await this.notifications.notify(
           members.map((m) => m.userId),
-          { type: "rate_teammates", title: "How was your team?", body: "Rate your teammates from this lobby.", data: { lobbyId: id } },
+          { type: "rate_teammates", title: "How was your team?", body: "Rate your teammates from this lobby.", data: { lobbyId: id, rate: "1" } },
           tx,
         );
       }

@@ -32,7 +32,8 @@ export function canSeeCode(row: Pick<LobbyRow, "status" | "visibility" | "hostId
   return row.visibility === "public" || isMember;
 }
 
-export function toLobbyView(row: LobbyRow, viewer: { id: string; status: UserStatus }) {
+/** hostGood: the host's thumbs-up total (REP-02), shown beside their name. */
+export function toLobbyView(row: LobbyRow, viewer: { id: string; status: UserStatus }, hostGood = 0) {
   const viewerId = viewer.id;
   const codeVisible = canSeeCode(row, viewer);
   return {
@@ -49,7 +50,7 @@ export function toLobbyView(row: LobbyRow, viewer: { id: string; status: UserSta
     voiceChat: row.voiceChat,
     startsAt: row.startsAt,
     note: row.note,
-    host: { id: row.host.id, displayName: row.host.profile?.displayName ?? null, avatarUrl: row.host.profile?.avatarUrl ?? null },
+    host: { id: row.host.id, displayName: row.host.profile?.displayName ?? null, avatarUrl: row.host.profile?.avatarUrl ?? null, good: hostGood },
     lobbyCode: codeVisible ? row.lobbyCode : null,
     codeVisible,
     viewer: {

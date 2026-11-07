@@ -18,6 +18,17 @@ function gameMark(name: string) {
   return (words.length > 1 ? words.map((w) => w[0]).join("") : name.slice(0, 3)).toUpperCase().slice(0, 4);
 }
 
+/** A player's thumbs-up total (REP-02), shown beside a host's name. */
+export function ThumbsUp({ count }: { count: number }) {
+  const colors = useColors();
+  return (
+    <View accessible accessibilityLabel={`${count} thumbs-up`} className="flex-row items-center gap-1 rounded-tag bg-raised px-1.5 py-0.5">
+      <Ionicons name="thumbs-up" size={12} color={colors.accentText} />
+      <Text className="text-xs font-bold text-ink">{count}</Text>
+    </View>
+  );
+}
+
 export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }) {
   const title = `${lobby.game.name} · ${lobby.mode.name}`;
   const colors = useColors();
@@ -59,9 +70,12 @@ export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }
           <Tag key={t}>{t}</Tag>
         ))}
       </View>
-      <Muted>
-        {lobby.viewer.isHost ? "You're the host" : lobby.viewer.isMember ? `Host ${lobby.host.displayName ?? "unknown"} · you're in` : `Host ${lobby.host.displayName ?? "unknown"}`}
-      </Muted>
+      <View className="flex-row items-center gap-2">
+        <Muted>
+          {lobby.viewer.isHost ? "You're the host" : lobby.viewer.isMember ? `Host ${lobby.host.displayName ?? "unknown"} · you're in` : `Host ${lobby.host.displayName ?? "unknown"}`}
+        </Muted>
+        <ThumbsUp count={lobby.host.good} />
+      </View>
       {lobby.viewer.isMember && lobby.lobbyCode ? (
         <View className="flex-row items-center gap-2 rounded-[10px] bg-raised px-3 py-2">
           <Text className="text-sm text-muted">Code</Text>

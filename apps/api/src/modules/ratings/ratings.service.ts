@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import type { RatingValue } from "@chill-hub/shared";
 import type { Actor } from "../../common/auth/actor";
+import type { Prisma } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
 
@@ -40,6 +41,9 @@ export class RatingsService {
       if (existing.editableUntil < new Date()) throw new ConflictException("This rating is locked and can't be changed");
       return this.prisma.rating.update({ where: { id: existing.id }, data: { value }, select: RATING_SELECT });
     }
+    // New ratings are taken for as long as the lobby chat is kept (7 days by default), then rating closes.
+    const openUntil = await this.ratingOpenUntil(lobby);
+    if (openUntil && openUntil < new Date()) throw new ConflictException("Rating for this lobby has closed");
     const hours = await this.settings.get("rating_edit_window_hours");
     return this.prisma.rating.create({
       data: { lobbyId, raterId: actor.id, rateeId, value, editableUntil: new Date(Date.now() + hours * 3_600_000) },
@@ -50,6 +54,61 @@ export class RatingsService {
   /** My ratings in a lobby, so the rating screen can show what I already chose. */
   mine(lobbyId: string, actor: Actor) {
     return this.prisma.rating.findMany({ where: { lobbyId, raterId: actor.id }, select: RATING_SELECT });
+  }
+
+  /**
+   * The rating screen: everyone who was in the lobby when it ended (except me), with my current rating of each.
+   * Only for players who were in it themselves.
+   */
+  async sheet(lobbyId: string, actor: Actor) {
+    const lobby = await this.prisma.lobby.findUnique({
+      where: { id: lobbyId },
+      select: {
+        id: true,
+        status: true,
+        closedAt: true,
+        hostId: true,
+        game: { select: { id: true, name: true } },
+        mode: { select: { id: true, name: true } },
+      },
+    });
+    if (!lobby) throw new NotFoundException("Lobby not found");
+    if (lobby.status !== "closed" && lobby.status !== "expired") throw new ConflictException("Ratings open when the lobby ends");
+    if (!(await this.wasMember(lobby, actor.id))) throw new ForbiddenException("Only players who were in this lobby can rate");
+
+    const stillIn: Prisma.LobbyMemberWhereInput[] = [{ leftAt: null }];
+    if (lobby.closedAt) stillIn.push({ leftAt: { gte: lobby.closedAt } });
+    const [members, ratings, openUntil] = await Promise.all([
+      this.prisma.lobbyMember.findMany({
+        where: { lobbyId, userId: { not: actor.id }, OR: stillIn },
+        orderBy: { joinedAt: "asc" },
+        select: { userId: true, user: { select: { deletedAt: true, profile: { select: { displayName: true, avatarUrl: true } } } } },
+      }),
+      this.mine(lobbyId, actor),
+      this.ratingOpenUntil(lobby),
+    ]);
+    const byRatee = new Map(ratings.map((r) => [r.rateeId, r]));
+    return {
+      lobby: { id: lobby.id, game: lobby.game, mode: lobby.mode, closedAt: lobby.closedAt },
+      openUntil,
+      teammates: members.map((m) => {
+        const r = byRatee.get(m.userId);
+        const profile = m.user.deletedAt ? null : m.user.profile;
+        return {
+          userId: m.userId,
+          displayName: profile?.displayName ?? null,
+          avatarUrl: profile?.avatarUrl ?? null,
+          isHost: m.userId === lobby.hostId,
+          rating: r ? { value: r.value, editableUntil: r.editableUntil } : null,
+        };
+      }),
+    };
+  }
+
+  private async ratingOpenUntil(lobby: { closedAt: Date | null }) {
+    if (!lobby.closedAt) return null;
+    const days = await this.settings.get("lobby_chat_retention_days");
+    return new Date(lobby.closedAt.getTime() + days * 86_400_000);
   }
 
   async reputation(userId: string): Promise<Reputation> {

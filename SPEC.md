@@ -4,7 +4,7 @@
 |---|---|
 | **Product** | Chill Hub (working name): college gaming hub |
 | **Platforms** | Website, Android app, iOS app, Admin web panel |
-| **Version** | 1.0 (draft): sign-up needs no college email: student ID number first, club join code, and students waiting for approval can look around |
+| **Version** | 1.1 (draft): ratings are open for 7 days after a lobby ends, and lobby cards show the host's thumbs-up |
 | **Date** | 2026-10-15 |
 | **Owner** | College esports club |
 | **Status** | Draft for review |
@@ -149,8 +149,8 @@ Priority key: **MVP** = first release · **P2** = Phase 2 · **P3** = later/opti
 
 | ID | Requirement | Priority |
 |---|---|---|
-| REP-01 | After a lobby closes, each member can rate each other member once: 👍 **Good teammate** or 🚫 **No-show**. | MVP |
-| REP-02 | A profile shows the total of good-teammate ratings and the no-show rate. Individual raters are not shown. | MVP |
+| REP-01 | After a lobby closes, each member can rate each other member once: 👍 **Good teammate** or 🚫 **No-show**. Ratings are open for as long as the lobby chat is kept (7 days by default). | MVP |
+| REP-02 | A profile shows the total of good-teammate ratings and the no-show rate. Lobby cards and the lobby page show the host's good-teammate total. Individual raters are not shown. | MVP |
 | REP-03 | Ratings can only be given by players who were in the same lobby. They can be changed for 24 hours, then lock. | MVP |
 | REP-04 | Players with a high no-show rate (threshold set by admins) are flagged to moderators. | MVP |
 | REP-05 | Additional rating tags (e.g. "Good comms", "Toxic") feed into the moderation queue. | P3 |

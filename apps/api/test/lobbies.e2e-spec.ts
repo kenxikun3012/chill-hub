@@ -201,7 +201,7 @@ describe("Lobbies, members, join requests, chat and ratings", () => {
       await ctx.http().get(`${API}/lobbies/${lobby.id}/messages`).set(as(p1.id)).expect(200);
       await ctx.http().patch(`${API}/lobbies/${lobby.id}`).set(as(host.id)).send({ note: "x" }).expect(409);
       const inbox = await ctx.http().get(`${API}/me/notifications`).set(as(p1.id)).expect(200);
-      expect(inbox.body.items[0]).toMatchObject({ type: "rate_teammates", data: { lobbyId: lobby.id } });
+      expect(inbox.body.items[0]).toMatchObject({ type: "rate_teammates", data: { lobbyId: lobby.id, rate: "1" } });
     });
 
     it("hosts delete only empty lobbies; admins can delete any", async () => {
@@ -284,6 +284,39 @@ describe("Lobbies, members, join requests, chat and ratings", () => {
       await ctx.prisma.rating.updateMany({ where: { lobbyId: lobby.id }, data: { editableUntil: new Date(Date.now() - 1000) } });
       const locked = await ctx.http().put(`${API}/lobbies/${lobby.id}/ratings/${p1.id}`).set(as(host.id)).send({ value: "no_show" }).expect(409);
       expect(locked.body.message).toMatch(/locked/);
+    });
+
+    it("rating screen lists teammates who were there at the end, with my choices; closes for new ratings after 7 days", async () => {
+      const host = await makeUser(ctx);
+      const stayed = await makeUser(ctx);
+      const leftEarly = await makeUser(ctx);
+      const outsider = await makeUser(ctx);
+      const lobby = (await create(host.id, { capacity: 4 })).body;
+      for (const p of [stayed, leftEarly]) await ctx.http().post(`${API}/lobbies/${lobby.id}/members`).set(as(p.id)).expect(201);
+      await ctx.http().delete(`${API}/lobbies/${lobby.id}/members/${leftEarly.id}`).set(as(leftEarly.id)).expect(204);
+
+      await ctx.http().get(`${API}/lobbies/${lobby.id}/ratings`).set(as(stayed.id)).expect(409);
+      await ctx.http().patch(`${API}/lobbies/${lobby.id}`).set(as(host.id)).send({ status: "closed" }).expect(200);
+      await ctx.http().get(`${API}/lobbies/${lobby.id}/ratings`).set(as(outsider.id)).expect(403);
+      await ctx.http().get(`${API}/lobbies/${lobby.id}/ratings`).set(as(leftEarly.id)).expect(403);
+
+      await ctx.http().put(`${API}/lobbies/${lobby.id}/ratings/${host.id}`).set(as(stayed.id)).send({ value: "good" }).expect(200);
+      const sheet = await ctx.http().get(`${API}/lobbies/${lobby.id}/ratings`).set(as(stayed.id)).expect(200);
+      expect(sheet.body.lobby).toMatchObject({ id: lobby.id, game: { name: expect.any(String) } });
+      expect(new Date(sheet.body.openUntil).getTime() - new Date(sheet.body.lobby.closedAt).getTime()).toBe(7 * 86_400_000);
+      expect(sheet.body.teammates).toEqual([
+        { userId: host.id, displayName: host.displayName, avatarUrl: null, isHost: true, rating: { value: "good", editableUntil: expect.any(String) } },
+      ]);
+
+      // The host's thumbs-up now shows on the lobby (REP-02).
+      const view = await ctx.http().get(`${API}/lobbies/${lobby.id}`).set(as(outsider.id)).expect(200);
+      expect(view.body.host).toMatchObject({ id: host.id, good: 1 });
+
+      await ctx.prisma.lobby.update({ where: { id: lobby.id }, data: { closedAt: new Date(Date.now() - 8 * 86_400_000) } });
+      const late = await ctx.http().put(`${API}/lobbies/${lobby.id}/ratings/${stayed.id}`).set(as(host.id)).send({ value: "good" }).expect(409);
+      expect(late.body.message).toMatch(/closed/);
+      // A rating already given can still be changed while its own 24-hour window lasts.
+      await ctx.http().put(`${API}/lobbies/${lobby.id}/ratings/${host.id}`).set(as(stayed.id)).send({ value: "no_show" }).expect(200);
     });
   });
 });

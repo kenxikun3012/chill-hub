@@ -139,7 +139,7 @@ export class LobbyJobsService implements OnApplicationBootstrap, OnModuleDestroy
         const members = await tx.lobbyMember.findMany({ where: { lobbyId: id, leftAt: null }, select: { userId: true } });
         await this.notifications.notify(
           members.map((m) => m.userId),
-          { type: "rate_teammates", title: "How was your team?", body: "Rate your teammates from this lobby.", data: { lobbyId: id } },
+          { type: "rate_teammates", title: "How was your team?", body: "Rate your teammates from this lobby.", data: { lobbyId: id, rate: "1" } },
           tx,
         );
       });

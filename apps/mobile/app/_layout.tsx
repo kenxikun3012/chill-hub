@@ -65,6 +65,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={approved && !isStaffAccount(account)}>
         <Stack.Screen name="edit-lobby" />
+        <Stack.Screen name="rate/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={isAdmin}>
         <Stack.Screen name="admin" />

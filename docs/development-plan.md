@@ -15,7 +15,7 @@ Goal: a usable first release covering sign-up with admin approval, profiles, lob
 | 3c | **Lobby CRUD**: browse/filter, 3-step create, public/private join, host view, lobby chat | ✅ Built (2026-10-30): chat and lobbies refresh every few seconds until step 3d |
 | 3d | **Real-time notifications**: in-app inbox, push, preferences, live lobby updates | ✅ Built (2026-10-31). Android push is built but not yet tried on a device: see the [setup guide](mobile/push-setup.md) |
 | 3d+ | **Sign-up rework**: no email domain, student ID first, club join code, students waiting for approval can look around | ✅ Built (2026-11-06): see [the decisions below](#sign-up-rework) |
-| 3e | **Post-match feedback**: rating screen, reputation on profiles | ⬜ |
+| 3e | **Post-match feedback**: rating screen, reputation on profiles | ✅ Built (2026-11-07): see [the decisions below](#step-3e-decisions) |
 
 Each feature in step 3 is one agile iteration: build the UI (app + web) and connect it to the backend, test it, then update the docs and changelog.
 
@@ -106,6 +106,10 @@ Decided 2026-11-06 (spec v1.0, [ADR 0005](decisions/0005-signup-without-college-
 | Unfinished sign-ups | The ID number is claimed at step 1. If the email is never verified, the ID is released once the 10-minute code has expired |
 
 The wireframes still show the earlier sign-up order.
+
+## Step 3e decisions
+
+Decided 2026-11-07 (spec v1.1). The "How was your team?" notification opens a **Rate your team** screen, and a closed lobby's page has a card that opens it too; the wireframes had it pop up instead. Each teammate who was in the lobby when it ended gets **Good teammate** or **No-show**. A rating can be changed for 24 hours, then locks. New ratings are taken for 7 days after the lobby ends, the same as the chat. Lobby cards and the lobby page show the host's thumbs-up total. Flagging players with many no-shows to moderators (REP-04) comes with the moderation queue.
 
 ## Later increments (from the spec)
 

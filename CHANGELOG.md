@@ -4,6 +4,13 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Step 3e: Post-match ratings (2026-11-07)
+
+- New **Rate your team** screen: give each teammate from an ended lobby a thumbs-up or mark a no-show. It opens from the "How was your team?" notification (inbox or push) and from a card on the closed lobby's page. Ratings stay anonymous (REP-01 to REP-03).
+- A rating can be changed for 24 hours, then locks. New ratings are taken for 7 days after the lobby ends (`lobby_chat_retention_days`). Spec v1.1.
+- `GET /lobbies/:id/ratings` returns the teammates who were there when the lobby ended, with my rating of each. Lobby responses now include the host's thumbs-up total (`host.good`), shown on lobby cards and the lobby page (REP-02).
+- Rating notifications carry `rate` in their data so the app opens the rating screen. Flagging frequent no-shows to moderators (REP-04) waits for the moderation queue.
+
 ### Sign-up rework: no college email (2026-11-06)
 
 - Any email address can sign up (ACC-02). `allowed_email_domains` is now optional and empty by default; migration `20261106120000_open_email_domain` clears the old `yourcollege.edu` placeholder.
