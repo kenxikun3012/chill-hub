@@ -46,7 +46,9 @@ export default function TabsLayout() {
             <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.dock }]} />
           </View>
         ),
-        tabBarLabelStyle: { fontFamily: "Inter_600SemiBold", fontSize: 12 },
+        // Icons only; each tab still has its name for screen readers.
+        tabBarShowLabel: false,
+        tabBarIconStyle: { marginTop: 0 },
       }}
     >
       <Tabs.Screen

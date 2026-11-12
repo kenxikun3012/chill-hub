@@ -65,7 +65,7 @@ export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }
       {lobby.viewer.isMember && lobby.lobbyCode ? (
         <View className="flex-row items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2">
           <Text className="text-sm text-muted">Code</Text>
-          <Text className="font-mono text-base font-bold tracking-widest text-ink">{lobby.lobbyCode}</Text>
+          <Text className="font-mono text-base font-bold tracking-widest text-live">{lobby.lobbyCode}</Text>
         </View>
       ) : null}
     </Press>
@@ -221,15 +221,18 @@ export function GamesButton({ count, open, onPress }: { count: number; open: boo
       accessibilityLabel={count ? `Games, ${count} selected` : "Games, all"}
       accessibilityState={{ expanded: open }}
       onPress={onPress}
-      className={`min-h-[44px] flex-1 flex-row items-center gap-2 rounded-lg border bg-card px-3.5 ${count ? "border-accent" : "border-line"}`}
+      grow
+      className={`h-12 flex-row items-center gap-2 rounded-lg border bg-card px-3.5 ${glass} ${count ? "border-accent-line" : "border-line"}`}
     >
       <Text className="flex-1 font-semibold text-ink">{count ? "Games" : "All games"}</Text>
       {count ? (
-        <View className="h-[22px] min-w-[22px] items-center justify-center rounded-tag bg-accent px-1.5">
+        <View className="h-[22px] min-w-[22px] items-center justify-center rounded-tag border border-accent-line bg-accent-glass px-1.5">
           <Text className="text-xs font-bold text-on-accent">{count}</Text>
         </View>
       ) : null}
-      <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={colors.muted} />
+      <View className="h-5 w-5 items-center justify-center">
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={colors.muted} />
+      </View>
     </Press>
   );
 }
