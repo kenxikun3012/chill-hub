@@ -74,7 +74,10 @@ export default function Home() {
         </>
       ) : null}
       {Platform.OS === "web" && account?.roles.includes("admin") ? (
-        <Button title="Sign-up approvals" variant="secondary" onPress={() => router.push("/admin")} />
+        <>
+          <Button title="Sign-up approvals" variant="secondary" onPress={() => router.push("/admin")} />
+          <Button title="People and lobbies" variant="secondary" onPress={() => router.push("/admin-people")} />
+        </>
       ) : null}
     </Screen>
   );

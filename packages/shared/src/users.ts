@@ -8,6 +8,9 @@ export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(25
  * Student ID numbers look like 22/29484: the batch's two-digit start year, a slash, then the code.
  * Other separators (22-29484, 22 29484) are accepted and turned into a slash.
  */
+/** The version of the Terms and Privacy Policy that sign-up asks people to accept. Change it when they change. */
+export const TERMS_VERSION = "2026-11";
+
 export const studentIdNumberSchema = z
   .string()
   .trim()

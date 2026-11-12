@@ -1,6 +1,10 @@
-import { emailSchema, passwordSchema, studentIdNumberSchema } from "@chill-hub/shared";
+import { emailSchema, passwordSchema, studentIdNumberSchema, TERMS_VERSION } from "@chill-hub/shared";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import { Text } from "../src/components/text";
+import { useColors } from "../src/lib/theme";
 import { Banner, Button, Field, Link, Muted, PasswordField, Screen, Steps } from "../src/components/ui";
 import { api, errorMessage } from "../src/lib/api";
 
@@ -22,6 +26,8 @@ export default function SignUp() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const colors = useColors();
 
   useEffect(() => {
     api<PublicSettings>("/settings/public")
@@ -43,6 +49,7 @@ export default function SignUp() {
     if (!parsedEmail.success) next.email = "Enter a valid email address";
     if (!parsedPassword.success) next.password = parsedPassword.error.issues[0]?.message ?? "Enter a password";
     if (password !== confirm) next.confirm = "The passwords don't match";
+    if (!agreed) next.terms = "Tick this to continue";
     setErrors(next);
     setFormError(undefined);
     if (Object.keys(next).length || !parsedId.success || !parsedEmail.success) return;
@@ -56,6 +63,7 @@ export default function SignUp() {
           email: parsedEmail.data,
           password,
           studentIdNumber: parsedId.data,
+          termsVersion: TERMS_VERSION,
           ...(joinCode.trim() ? { joinCode: joinCode.trim() } : {}),
         },
       });
@@ -117,6 +125,23 @@ export default function SignUp() {
         error={errors.confirm}
         autoComplete="new-password"
       />
+      <View className="gap-1">
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          onPress={() => setAgreed(!agreed)}
+          className="min-h-[44px] flex-row items-center gap-3"
+        >
+          <View className={`h-[22px] w-[22px] items-center justify-center rounded-[6px] ${agreed ? "bg-accent" : "border-2 border-line"}`}>
+            {agreed ? <Ionicons name="checkmark" size={16} color={colors.onAccent} /> : null}
+          </View>
+          <Text className="flex-1 text-base text-ink">
+            I accept the <Link onPress={() => router.push("/terms")}>Terms</Link> and the{" "}
+            <Link onPress={() => router.push("/privacy")}>Privacy Policy</Link>
+          </Text>
+        </Pressable>
+        {errors.terms ? <Text className="text-sm text-bad">{errors.terms}</Text> : null}
+      </View>
       <Button title="Next" onPress={submit} busy={busy} />
       <Muted center>
         Already have an account? <Link onPress={() => router.replace("/log-in")}>Log in</Link>

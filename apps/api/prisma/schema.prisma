@@ -134,6 +134,8 @@ model User {
   image           String?
   // Empty until sign-up step 3; an approval request needs it.
   studentIdNumber String?    @unique @map("student_id_number")
+  // Version of the Terms and Privacy Policy accepted at sign-up. Null for accounts made before they existed.
+  termsVersion    String?    @map("terms_version")
   status          UserStatus @default(pending)
   suspendedUntil  DateTime?  @map("suspended_until")
   createdAt       DateTime   @default(now()) @map("created_at")

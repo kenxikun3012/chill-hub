@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { View } from "react-native";
 import { ProfileDetails } from "../../src/components/profile";
-import { Banner, Button, Screen } from "../../src/components/ui";
+import { Banner, Button, Link, Screen } from "../../src/components/ui";
 import { api, errorMessage } from "../../src/lib/api";
 import type { Profile, Reputation } from "../../src/lib/profile";
 import { useSession } from "../../src/lib/session";
@@ -37,6 +38,10 @@ export default function MyProfile() {
           <Button title="Edit profile" variant="secondary" onPress={() => router.push("/edit-profile")} />
         </>
       ) : null}
+      <View className="flex-row justify-center gap-6">
+        <Link onPress={() => router.push("/terms")}>Terms</Link>
+        <Link onPress={() => router.push("/privacy")}>Privacy and delete account</Link>
+      </View>
     </Screen>
   );
 }

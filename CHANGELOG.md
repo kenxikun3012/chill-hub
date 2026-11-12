@@ -4,6 +4,12 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Launch blockers: beta basics (2026-11-12)
+
+- **Admin: People and Lobbies** (web, admins): search people and suspend them for 7 days, ban, or reinstate them; list open lobbies and remove one. Lobby codes stay hidden from staff. New `GET /lobbies/moderation` for admins and moderators (ACC-09, ADM-03).
+- **Terms and Privacy Policy** (drafts): sign-up needs a tick, the accepted version is saved on the account (`terms_version`, migration `20261112120000_terms_consent`), and the Profile tab links to both pages and to Delete my account (ACC-10, NFR-08). The club and college still need to review the wording.
+- **Deployment files**: `Dockerfile`, `deploy/` (Compose and Caddy for HTTPS), `.env.production.example`, an EAS `preview` APK profile, a GitHub CI workflow and a runbook in [docs/deploy.md](docs/deploy.md). None of this has been run yet.
+
 ### Launch blockers: safe production defaults (2026-11-12)
 
 - `NODE_ENV` is now required and has no default, so a server that forgets it refuses to start instead of running with the `x-dev-user-id` impersonation header, the built-in secret and console-printed email codes. `.env.example` sets it, and new tests cover the production checks (review H1).

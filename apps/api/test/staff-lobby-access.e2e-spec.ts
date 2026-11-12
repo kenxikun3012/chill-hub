@@ -46,6 +46,19 @@ describe("Staff accounts can't use lobbies", () => {
     await create((await makeUser(ctx, { roles: ["player", "organizer"] })).id).expect(201);
   });
 
+  it("staff can list open lobbies to moderate them, without codes; players can't use that list", async () => {
+    const host = await makeUser(ctx);
+    await create(host.id, { lobbyCode: "SECRET-9" }).expect(201);
+    for (const roles of [["admin"], ["moderator"]] as RoleName[][]) {
+      const staff = await makeUser(ctx, { roles });
+      const res = await ctx.http().get(`${API}/lobbies/moderation`).set(as(staff.id)).expect(200);
+      expect(res.body.items.length).toBeGreaterThan(0);
+      expect(JSON.stringify(res.body)).not.toContain("SECRET-9");
+    }
+    const player = await makeUser(ctx);
+    await ctx.http().get(`${API}/lobbies/moderation`).set(as(player.id)).expect(403);
+  });
+
   it("admins can still delete a lobby for moderation; moderators can't", async () => {
     const lobby = (await create((await makeUser(ctx)).id).expect(201)).body;
     const moderator = await makeUser(ctx, { roles: ["moderator"] });

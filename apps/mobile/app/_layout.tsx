@@ -68,6 +68,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={isAdmin}>
         <Stack.Screen name="admin" />
+        <Stack.Screen name="admin-people" />
       </Stack.Protected>
     </Stack>
   );

@@ -20,7 +20,7 @@ import {
   type RatingUpsertInput,
 } from "@chill-hub/shared";
 import type { Actor } from "../../common/auth/actor";
-import { CurrentActor, NoStaff } from "../../common/auth/decorators";
+import { CurrentActor, NoStaff, Roles } from "../../common/auth/decorators";
 import { RatingsService } from "../ratings/ratings.service";
 import { LobbiesService } from "./lobbies.service";
 import { LobbyChatService } from "./lobby-chat.service";
@@ -41,6 +41,15 @@ export class LobbiesController {
   @Get()
   list(@Query({ schema: lobbiesListQuerySchema }) q: LobbiesListQuery, @CurrentActor() actor: Actor) {
     return this.lobbies.list(q, actor);
+  }
+
+  /** Staff view of open lobbies, so a fake or wrong lobby can be found and removed. Codes stay hidden from staff. */
+  @NoStaff(false)
+  @Roles("admin", "moderator")
+  @Get("moderation")
+  async listForModeration(@Query({ schema: lobbiesListQuerySchema }) q: LobbiesListQuery, @CurrentActor() actor: Actor) {
+    const page = await this.lobbies.list(q, actor);
+    return { ...page, items: page.items.map((l) => ({ ...l, lobbyCode: null, codeVisible: false })) };
   }
 
   @Get(":id")

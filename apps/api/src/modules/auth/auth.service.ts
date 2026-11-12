@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { studentIdNumberSchema } from "@chill-hub/shared";
+import { studentIdNumberSchema, TERMS_VERSION } from "@chill-hub/shared";
 import { APIError, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware } from "better-auth/api";
@@ -29,6 +29,7 @@ type CodeType = "sign-in" | "email-verification" | "forget-password" | "change-e
 interface SignUpBody {
   studentIdNumber?: unknown;
   joinCode?: unknown;
+  termsVersion?: unknown;
 }
 
 const CODE_SUBJECTS: Partial<Record<CodeType, string>> = {
@@ -56,7 +57,12 @@ export class AuthService {
       trustedOrigins: env.CORS_ORIGINS.split(",").map((o) => o.trim()),
       database: prismaAdapter(this.prisma, { provider: "postgresql" }),
       // The student ID number is given at sign-up (step 1). Better Auth saves it with the user.
-      user: { additionalFields: { studentIdNumber: { type: "string", required: false, input: true } } },
+      user: {
+        additionalFields: {
+          studentIdNumber: { type: "string", required: false, input: true },
+          termsVersion: { type: "string", required: false, input: true },
+        },
+      },
       hooks: {
         before: createAuthMiddleware(async (ctx) => {
           if (ctx.path === "/sign-up/email") await this.checkSignUp(ctx.body as SignUpBody | undefined);
@@ -135,6 +141,10 @@ export class AuthService {
     const parsed = studentIdNumberSchema.safeParse(given);
     if (!parsed.success || parsed.data !== given) {
       throw new APIError("BAD_REQUEST", { message: "Enter your student ID number like 22/29484" });
+    }
+
+    if (body?.termsVersion !== TERMS_VERSION) {
+      throw new APIError("BAD_REQUEST", { message: "Please accept the Terms and the Privacy Policy to sign up" });
     }
 
     const holder = await this.prisma.user.findFirst({

@@ -1,0 +1,20 @@
+# One small server: the API plus Caddy, which gets and renews the HTTPS certificate by itself.
+# Run from this folder: docker compose --env-file ../apps/api/.env.production up -d --build
+services:
+  api:
+    build: { context: .., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: ../apps/api/.env.production
+    environment: { NODE_ENV: production, PORT: "3000" }
+    expose: ["3000"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { API_DOMAIN: "${API_DOMAIN}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api]
+volumes:
+  caddy_data:

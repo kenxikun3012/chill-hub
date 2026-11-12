@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from "@chill-hub/shared";
 import { DOMAIN, API, as, createTestApp, lobbyBody, makeUser, newStudentId, resetDb, seededGame, type TestContext } from "./helpers";
 
 const AUTH = `${API}/auth`;
@@ -24,7 +25,7 @@ describe("Authentication (step 3a)", () => {
   });
   /** Sign-up step 1: a new student ID number each time, unless the test gives one. */
   const signUp = (email: string, password = PASSWORD, extra: Record<string, unknown> = {}) =>
-    ctx.http().post(`${AUTH}/sign-up/email`).send({ name: "New Student", email, password, studentIdNumber: newStudentId(), ...extra });
+    ctx.http().post(`${AUTH}/sign-up/email`).send({ name: "New Student", email, password, studentIdNumber: newStudentId(), termsVersion: TERMS_VERSION, ...extra });
   const logIn = (email: string, password = PASSWORD) =>
     ctx.http().post(`${AUTH}/sign-in/email`).send({ email, password });
 
@@ -165,6 +166,15 @@ describe("Authentication (step 3a)", () => {
       } finally {
         await setSetting("allowed_email_domains", []);
       }
+    });
+
+    it("refuses a sign-up that hasn't accepted the current terms, and records the version when it has", async () => {
+      const email = newEmail();
+      const res = await ctx.http().post(`${AUTH}/sign-up/email`).send({ name: "N", email, password: PASSWORD, studentIdNumber: newStudentId() }).expect(400);
+      expect(res.body.message).toMatch(/Terms/);
+      await signUp(email).expect(200);
+      const saved = await ctx.prisma.user.findUnique({ where: { email } });
+      expect(saved?.termsVersion).toBe(TERMS_VERSION);
     });
 
     it("needs a student ID number written like 22/29484", async () => {
