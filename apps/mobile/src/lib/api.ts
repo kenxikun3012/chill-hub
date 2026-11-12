@@ -11,6 +11,13 @@ const isWeb = Platform.OS === "web";
  */
 function apiUrl() {
   const configured = process.env.EXPO_PUBLIC_API_URL;
+  if (!__DEV__) {
+    // A release build must never guess an address or send sessions and lobby codes over plain http.
+    if (!configured?.startsWith("https://")) {
+      throw new Error("EXPO_PUBLIC_API_URL must be set to the API's https:// address when building for release.");
+    }
+    return configured;
+  }
   if (configured) return configured;
   const devHost = Constants.expoConfig?.hostUri?.split(":")[0];
   return `http://${!isWeb && devHost ? devHost : "localhost"}:3000/api/v1`;
@@ -33,11 +40,22 @@ export class ApiError extends Error {
   }
 }
 
-/** The website uses an HttpOnly session cookie. The app keeps a bearer token in the device's secure storage. */
+/**
+ * Both the app and the website keep a bearer token. Web used a cookie before, but the website and the API sit on
+ * different sites in production, where browsers drop such cookies. The token goes in localStorage on web and in the
+ * device's secure storage in the app; no cookies are sent, so there is nothing for cross-site request forgery to ride on.
+ */
+const webStore = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 export const tokenStore = {
-  get: () => (isWeb ? Promise.resolve(null) : SecureStore.getItemAsync(TOKEN_KEY)),
-  set: (token: string) => (isWeb ? Promise.resolve() : SecureStore.setItemAsync(TOKEN_KEY, token)),
-  clear: () => (isWeb ? Promise.resolve() : SecureStore.deleteItemAsync(TOKEN_KEY)),
+  get: () => (isWeb ? Promise.resolve(webStore()?.getItem(TOKEN_KEY) ?? null) : SecureStore.getItemAsync(TOKEN_KEY)),
+  set: async (token: string) => {
+    if (isWeb) webStore()?.setItem(TOKEN_KEY, token);
+    else await SecureStore.setItemAsync(TOKEN_KEY, token);
+  },
+  clear: async () => {
+    if (isWeb) webStore()?.removeItem(TOKEN_KEY);
+    else await SecureStore.deleteItemAsync(TOKEN_KEY);
+  },
 };
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -46,8 +64,8 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   try {
     response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? "GET",
-      // The app must not send cookies: the API checks the origin of any request that has them, and apps have no origin.
-      credentials: isWeb ? "include" : "omit",
+      // Never send cookies: the token header is the only credential.
+      credentials: "omit",
       headers: {
         ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

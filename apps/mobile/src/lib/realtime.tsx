@@ -32,7 +32,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       auth: (send) => {
         void tokenStore.get().then((token) => send(token ? { token } : {}));
       },
-      withCredentials: true,
+      withCredentials: false,
       // Apps have no browser cookies or cross-origin limits, so they can go straight to WebSocket.
       transports: Platform.OS === "web" ? ["polling", "websocket"] : ["websocket"],
     });

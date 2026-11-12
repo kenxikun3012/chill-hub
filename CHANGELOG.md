@@ -4,6 +4,12 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Launch blockers: safe production defaults (2026-11-12)
+
+- `NODE_ENV` is now required and has no default, so a server that forgets it refuses to start instead of running with the `x-dev-user-id` impersonation header, the built-in secret and console-printed email codes. `.env.example` sets it, and new tests cover the production checks (review H1).
+- The website now keeps the same bearer token as the app, in `localStorage`, and sends no cookies. Cookies would not survive the website and API sitting on different sites, and with no cookies there is nothing for cross-site request forgery to use (review H2, M11). Log in again after updating.
+- Release builds of the app require `EXPO_PUBLIC_API_URL` to be an `https://` address and stop with a clear message otherwise, instead of falling back to localhost (review H3).
+
 ### Sign-up rework: no college email (2026-11-06)
 
 - Any email address can sign up (ACC-02). `allowed_email_domains` is now optional and empty by default; migration `20261106120000_open_email_domain` clears the old `yourcollege.edu` placeholder.
