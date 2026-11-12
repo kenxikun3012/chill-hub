@@ -1,3 +1,4 @@
+import { glass } from "../lib/theme";
 import { View } from "react-native";
 import { Text } from "./text";
 import type { Profile, Reputation } from "../lib/profile";
@@ -29,7 +30,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <View className="flex-1 items-center gap-0.5 rounded-[10px] border border-line bg-card p-3">
+    <View className={`flex-1 items-center gap-0.5 rounded-2xl border border-line bg-card p-3 ${glass}`}>
       <Text className="text-xl font-bold text-ink">{value}</Text>
       <Text className="text-center text-xs text-muted">{label}</Text>
     </View>
@@ -53,7 +54,7 @@ export function ProfileDetails({ profile, reputation }: { profile: Profile; repu
       <Section title="Games">
         {profile.inGameAccounts.length ? (
           profile.inGameAccounts.map((account) => (
-            <View key={account.id} className="gap-2 rounded-[10px] border border-line bg-card p-3">
+            <View key={account.id} className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
               <View className="flex-row items-center gap-2">
                 <View className="flex-1">
                   <Text className="font-semibold text-ink">{account.game.name}</Text>

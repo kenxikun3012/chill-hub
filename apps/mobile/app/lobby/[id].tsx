@@ -6,19 +6,19 @@ import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Text } from "../../src/components/text";
 import { Avatar } from "../../src/components/profile";
 import { ChamferPanel, ScrambleText } from "../../src/components/motion";
-import { Banner, Button, Chip, Muted, Screen, SlotBar } from "../../src/components/ui";
+import { Banner, Button, Muted, Screen, Segmented, SlotBar } from "../../src/components/ui";
 import { api, errorMessage } from "../../src/lib/api";
 import { isActive, rankRange, startLabel, type ChatMessage, type JoinRequest, type LobbyDetail, type Page } from "../../src/lib/lobby";
 import { useLiveReload, useWatchLobby } from "../../src/lib/realtime";
 import { useSession } from "../../src/lib/session";
-import { useColors } from "../../src/lib/theme";
+import { useColors, glass } from "../../src/lib/theme";
 
 function CodeBar({ code, visibility, waiting }: { code: string | null; visibility: string; waiting: boolean }) {
   const [copied, setCopied] = useState(false);
   const colors = useColors();
   if (!code) {
     return (
-      <View className="flex-row items-center gap-2 rounded-[10px] bg-raised px-3 py-3">
+      <View className="flex-row items-center gap-2 rounded-xl border border-line bg-raised px-3 py-3">
         <Ionicons name="lock-closed-outline" size={18} color={colors.muted} />
         <Text className="flex-1 text-sm text-muted">
           {waiting ? "Lobby codes are shown after an admin approves your account." : "The code is shown after the host accepts you."}
@@ -27,11 +27,11 @@ function CodeBar({ code, visibility, waiting }: { code: string | null; visibilit
     );
   }
   return (
-    <ChamferPanel fill={colors.accent} sweep>
+    <ChamferPanel fill={colors.codeGlass} stroke={colors.codeLine}>
     <View className="flex-row items-center gap-3 px-5 py-4">
       <View className="flex-1">
-        <Text className="text-sm font-semibold text-on-accent">Lobby code · {visibility}</Text>
-        <ScrambleText text={code} className="font-mono text-3xl font-bold tracking-widest text-on-accent" />
+        <Text className="text-sm font-semibold text-muted">Lobby code · {visibility}</Text>
+        <ScrambleText text={code} className="font-mono text-3xl tracking-widest text-live" />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -40,10 +40,10 @@ function CodeBar({ code, visibility, waiting }: { code: string | null; visibilit
           await Clipboard.setStringAsync(code);
           setCopied(true);
         }}
-        className="min-h-[44px] flex-row items-center gap-1.5 rounded-[10px] bg-white px-4"
+        className="min-h-[44px] flex-row items-center gap-1.5 rounded-lg border border-accent-line bg-accent-glass px-4 web:shadow-button"
       >
-        <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color="#6d3fe0" />
-        <Text className="font-bold" style={{ color: "#6d3fe0" }}>
+        <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={colors.onAccent} />
+        <Text className="font-bold text-on-accent">
           {copied ? "Copied" : "Copy"}
         </Text>
       </Pressable>
@@ -144,7 +144,7 @@ function Chat({ lobbyId, readOnly }: { lobbyId: string; readOnly: boolean }) {
           }
           const mine = m.sender.userId === account?.id;
           return (
-            <View key={m.id} className={`max-w-[85%] gap-0.5 rounded-[10px] p-2 ${mine ? "self-end bg-accent" : "self-start border border-line bg-card"}`}>
+            <View key={m.id} className={`max-w-[85%] gap-0.5 rounded-2xl p-2 ${mine ? "self-end border border-accent-line bg-accent-glass" : "self-start border border-line bg-card"}`}>
               {mine ? null : <Text className="text-xs font-semibold text-muted">{m.sender.displayName ?? "Player"}</Text>}
               <Text selectable className={mine ? "text-on-accent" : "text-ink"}>
                 {m.body}
@@ -162,12 +162,12 @@ function Chat({ lobbyId, readOnly }: { lobbyId: string; readOnly: boolean }) {
             accessibilityLabel="Message the lobby"
             placeholder="Message the lobby…"
             placeholderTextColor={colors.muted}
-            style={{ fontFamily: "Barlow_400Regular" }}
+            style={{ fontFamily: "Inter_400Regular" }}
             value={text}
             onChangeText={setText}
             onSubmitEditing={send}
             maxLength={1000}
-            className="min-h-[48px] flex-1 rounded-[10px] border border-line bg-card px-3 text-base text-ink"
+            className="min-h-[48px] flex-1 rounded-lg border border-line bg-card px-3 text-base text-ink"
           />
           <Button title="Send" onPress={send} busy={sending} disabled={!text.trim()} />
         </View>
@@ -238,10 +238,14 @@ export default function LobbyPage() {
   const hasSlot = lobby.memberCount < lobby.capacity;
   const openSlots = active ? Math.max(0, lobby.capacity - lobby.memberCount) : 0;
   const tabs = inLobby ? (
-    <View className="flex-row gap-2">
-      <Chip label="Details" selected={tab === "details"} onPress={() => setTab("details")} />
-      <Chip label="Chat" selected={tab === "chat"} onPress={() => setTab("chat")} />
-    </View>
+    <Segmented
+      options={[
+        { value: "details", label: "Details" },
+        { value: "chat", label: "Chat" },
+      ]}
+      value={tab}
+      onChange={setTab}
+    />
   ) : null;
 
   if (tab === "chat") {
@@ -279,7 +283,7 @@ export default function LobbyPage() {
               .filter(Boolean)
               .join(" · ");
             return (
-              <View key={r.id} className="gap-2 rounded-[10px] border border-line bg-card p-3">
+              <View key={r.id} className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
                 <Text className="font-semibold text-ink" onPress={() => router.push(`/players/${r.player.userId}`)}>
                   {r.player.displayName ?? "Player"}
                 </Text>
@@ -294,7 +298,7 @@ export default function LobbyPage() {
         </View>
       ) : null}
 
-      <View className="gap-2 rounded-[10px] border border-line bg-card p-3">
+      <View className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
         <View className="flex-row items-center justify-between">
           <Text className="font-bold text-ink">
             Players {lobby.memberCount}/{lobby.capacity}

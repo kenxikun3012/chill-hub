@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { useFonts } from "expo-font";
-import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold } from "@expo-google-fonts/barlow";
-import { ChakraPetch_600SemiBold } from "@expo-google-fonts/chakra-petch";
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
+import { JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
+import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk";
 import { useColors } from "../src/lib/theme";
 import { listenForPush, registerForPush } from "../src/lib/push";
 import { RealtimeProvider } from "../src/lib/realtime";
@@ -75,7 +76,7 @@ function Routes() {
 }
 
 export default function RootLayout() {
-  const [fontsReady] = useFonts({ Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold, ChakraPetch_600SemiBold });
+  const [fontsReady] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, SpaceGrotesk_600SemiBold, JetBrainsMono_700Bold });
   if (!fontsReady) return null;
   return (
     <SessionProvider>

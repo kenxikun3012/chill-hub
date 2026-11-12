@@ -1,3 +1,4 @@
+import { glass } from "../../src/lib/theme";
 import { lobbyCodeSchema } from "@chill-hub/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -17,7 +18,7 @@ function VisibilityChoice({ title, text, selected, onPress }: { title: string; t
       accessibilityLabel={title}
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`gap-0.5 rounded-[10px] border p-3 ${selected ? "border-accent bg-accent-soft" : "border-line bg-card"}`}
+      className={`gap-0.5 rounded-2xl border p-3 ${selected ? "border-accent-line bg-accent-soft" : "border-line bg-card"} ${glass}`}
     >
       <Text className="font-semibold text-ink">{title}</Text>
       <Muted>{text}</Muted>

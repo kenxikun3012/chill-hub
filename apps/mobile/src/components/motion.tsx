@@ -28,11 +28,11 @@ export function rise(index = 0) {
 }
 
 /** A Pressable that dips to 97% while held. Feedback stays even with Reduce Motion, since it confirms the tap. */
-export function Press({ children, onPressIn, onPressOut, ...rest }: PressableProps & { className?: string }) {
+export function Press({ children, onPressIn, onPressOut, grow, ...rest }: PressableProps & { className?: string; grow?: boolean }) {
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <Animated.View style={style}>
+    <Animated.View style={[style, grow ? { flex: 1 } : null]}>
       <Pressable
         {...rest}
         onPressIn={(e) => {
@@ -81,9 +81,9 @@ export function LiveDot() {
   return (
     <View accessibilityLabel="Live" className="h-2 w-2 items-center justify-center">
       <Animated.View style={[StyleSheet.absoluteFill, ring]}>
-        <View className="flex-1 rounded-full bg-ok" />
+        <View className="flex-1 rounded-full bg-live" />
       </Animated.View>
-      <View className="h-2 w-2 rounded-full bg-ok" />
+      <View className="h-2 w-2 rounded-full bg-live" />
     </View>
   );
 }
@@ -122,10 +122,10 @@ export function ScrambleText({ text, className }: { text: string; className?: st
 }
 
 /**
- * A panel with two cut corners (top right, bottom left), the Arena signature. A light bar sweeps across it once when it first appears.
- * The bar stays inside the cut corners, so it never draws outside the shape.
+ * A glass panel with two cut corners (top right, bottom left), the esports cut from the design handover.
+ * An optional light bar sweeps across it once when it first appears, staying inside the cut corners.
  */
-export function ChamferPanel({ fill, cut = 14, sweep, children }: { fill: string; cut?: number; sweep?: boolean; children: ReactNode }) {
+export function ChamferPanel({ fill, stroke, cut = 12, sweep, children }: { fill: string; stroke?: string; cut?: number; sweep?: boolean; children: ReactNode }) {
   const reduce = useReducedMotion();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const p = useSharedValue(0);
@@ -142,7 +142,7 @@ export function ChamferPanel({ fill, cut = 14, sweep, children }: { fill: string
     <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {w > 0 ? (
         <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
-          <Path d={`M0 0 H${w - cut} L${w} ${cut} V${h} H${cut} L0 ${h - cut} Z`} fill={fill} />
+          <Path d={`M0.5 0.5 H${w - cut} L${w - 0.5} ${cut} V${h - 0.5} H${cut} L0.5 ${h - cut} Z`} fill={fill} stroke={stroke} strokeWidth={stroke ? 1 : 0} />
         </Svg>
       ) : null}
       {children}

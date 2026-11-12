@@ -1,22 +1,52 @@
 import { Ionicons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { isStaffAccount, useSession } from "../../src/lib/session";
 import { useColors } from "../../src/lib/theme";
 
-/** Main navigation. Students waiting for approval only get Home and Lobbies, to look around. Knowledge joins when it's built. */
+/** Main navigation: a floating glass dock. Students waiting for approval only get Home and Lobbies, to look around. Knowledge joins when it's built. */
 export default function TabsLayout() {
   const { account, stage } = useSession();
   const approved = stage === "approved";
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         animation: "fade",
+        sceneStyle: { backgroundColor: colors.page },
         tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
-        tabBarLabelStyle: { fontFamily: "Barlow_600SemiBold", fontSize: 12 },
+        tabBarActiveBackgroundColor: colors.glassHi,
+        tabBarStyle: {
+          position: "absolute",
+          left: 12,
+          right: 12,
+          bottom: Math.max(insets.bottom, 10),
+          height: 64,
+          paddingTop: 6,
+          paddingBottom: 6,
+          paddingHorizontal: 6,
+          borderRadius: 22,
+          borderTopWidth: 1,
+          borderWidth: 1,
+          borderColor: colors.line,
+          borderTopColor: colors.line,
+          backgroundColor: "transparent",
+          elevation: 0,
+          overflow: "hidden",
+        },
+        tabBarItemStyle: { borderRadius: 16, marginHorizontal: 2, overflow: "hidden" },
+        tabBarBackground: () => (
+          <View style={StyleSheet.absoluteFill}>
+            <BlurView tint={colors.blurTint} intensity={60} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.dock }]} />
+          </View>
+        ),
+        tabBarLabelStyle: { fontFamily: "Inter_600SemiBold", fontSize: 12 },
       }}
     >
       <Tabs.Screen

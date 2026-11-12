@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Text } from "./text";
 import { nextOccurrence, rankRange, startLabel, type Lobby, type LobbyGame, type Named } from "../lib/lobby";
-import { useColors } from "../lib/theme";
+import { useColors, glass } from "../lib/theme";
 import Animated from "react-native-reanimated";
 import { LiveDot, Press, rise } from "./motion";
 import { Button, Chip, Field, Muted, SlotBar, Tag } from "./ui";
@@ -29,10 +29,10 @@ export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }
       accessibilityRole="button"
       accessibilityLabel={`Open ${title}`}
       onPress={() => router.push(`/lobby/${lobby.id}`)}
-      className="gap-2.5 rounded-[10px] border border-line bg-card px-4 py-3.5 active:bg-raised"
+      className={`gap-2.5 rounded-2xl border border-line bg-card px-4 py-3.5 active:bg-raised ${glass}`}
     >
       <View className="flex-row items-center gap-3">
-        <View accessibilityElementsHidden importantForAccessibility="no" className="h-11 w-11 items-center justify-center rounded-[10px] bg-accent-soft">
+        <View accessibilityElementsHidden importantForAccessibility="no" className="h-11 w-11 items-center justify-center rounded-xl border border-accent-line bg-accent-soft">
           <Text className="font-display text-sm text-soft-text">{gameMark(lobby.game.name)}</Text>
         </View>
         <View className="flex-1 gap-0.5">
@@ -63,7 +63,7 @@ export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }
         {lobby.viewer.isHost ? "You're the host" : lobby.viewer.isMember ? `Host ${lobby.host.displayName ?? "unknown"} · you're in` : `Host ${lobby.host.displayName ?? "unknown"}`}
       </Muted>
       {lobby.viewer.isMember && lobby.lobbyCode ? (
-        <View className="flex-row items-center gap-2 rounded-[10px] bg-raised px-3 py-2">
+        <View className="flex-row items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2">
           <Text className="text-sm text-muted">Code</Text>
           <Text className="font-mono text-base font-bold tracking-widest text-ink">{lobby.lobbyCode}</Text>
         </View>
@@ -221,7 +221,7 @@ export function GamesButton({ count, open, onPress }: { count: number; open: boo
       accessibilityLabel={count ? `Games, ${count} selected` : "Games, all"}
       accessibilityState={{ expanded: open }}
       onPress={onPress}
-      className={`min-h-[44px] flex-1 flex-row items-center gap-2 rounded-[10px] border bg-card px-3.5 ${count ? "border-accent" : "border-line"}`}
+      className={`min-h-[44px] flex-1 flex-row items-center gap-2 rounded-lg border bg-card px-3.5 ${count ? "border-accent" : "border-line"}`}
     >
       <Text className="flex-1 font-semibold text-ink">{count ? "Games" : "All games"}</Text>
       {count ? (
@@ -238,7 +238,7 @@ export function GamesButton({ count, open, onPress }: { count: number; open: boo
 export function GamesPanel({ games, selected, onChange, onDone }: { games: { id: string; name: string }[]; selected: string[]; onChange: (ids: string[]) => void; onDone: () => void }) {
   const colors = useColors();
   return (
-    <View accessibilityRole="menu" className="overflow-hidden rounded-[10px] border border-accent bg-card">
+    <View accessibilityRole="menu" className={`overflow-hidden rounded-2xl border border-accent bg-card ${glass}`}>
       {games.map((g) => {
         const on = selected.includes(g.id);
         return (

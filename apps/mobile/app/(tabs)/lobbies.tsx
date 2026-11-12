@@ -1,3 +1,4 @@
+import { glass } from "../../src/lib/theme";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, View } from "react-native";
@@ -116,7 +117,7 @@ export default function Lobbies() {
       ) : null}
 
       {showFilters ? (
-        <View className="gap-3 rounded-[10px] border border-line bg-card p-3">
+        <View className={`gap-3 rounded-2xl border border-line bg-card p-3 ${glass}`}>
           {game ? (
             <>
               <ChipGroup label="Mode" options={toOptions(game.modes)} value={filters.modeId} onChange={(modeId) => set({ modeId })} />

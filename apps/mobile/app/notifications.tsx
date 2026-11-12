@@ -1,3 +1,4 @@
+import { glass } from "../src/lib/theme";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -93,7 +94,7 @@ export default function Notifications() {
           accessibilityRole="button"
           accessibilityLabel={`${n.readAt ? "" : "Unread: "}${n.title}. ${n.body}`}
           onPress={() => void open(n)}
-          className={`gap-0.5 rounded-[10px] border p-3 ${n.readAt ? "border-line bg-card" : "border-accent bg-accent-soft"}`}
+          className={`gap-0.5 rounded-2xl border p-3 ${n.readAt ? "border-line bg-card" : "border-accent-line bg-accent-soft"} ${glass}`}
         >
           <Text className={n.readAt ? "text-ink" : "font-semibold text-ink"}>{n.title}</Text>
           {n.body ? <Muted>{n.body}</Muted> : null}

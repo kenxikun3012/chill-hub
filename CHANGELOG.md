@@ -4,6 +4,13 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Liquid glass restyle (2026-11-12)
+
+- New look from the Stitch design handover: soft violet and cyan light behind every screen, see-through glass cards, buttons, chips, banners and inputs, and a floating glass tab bar with the current tab in a bright pill. Space Grotesk headings, Inter text, JetBrains Mono lobby codes.
+- Electric violet (#a855f7) for actions and tactical cyan (#00f0ff) for lobby codes and live dots. A few handover colours were lightened so text passes WCAG AA. Light mode has matching colours and still follows the phone.
+- The lobby code sits in a violet glass panel with the cut corner; the lobby page's Details and Chat switch is a glass segmented control.
+- Phones get the see-through fill without blur, except the tab bar (`expo-blur`), to keep older Android phones smooth. The website also blurs cards.
+
 ### Launch blockers: beta basics (2026-11-12)
 
 - **Admin: People and Lobbies** (web, admins): search people and suspend them for 7 days, ban, or reinstate them; list open lobbies and remove one. Lobby codes stay hidden from staff. New `GET /lobbies/moderation` for admins and moderators (ACC-09, ADM-03).

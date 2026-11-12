@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useSegments } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewProps, type TextInputProps } from "react-native";
 import { Text } from "./text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { ZoomIn, FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useRealtime } from "../lib/realtime";
-import { useColors } from "../lib/theme";
+import { glass, useColors } from "../lib/theme";
+import { Backdrop } from "./backdrop";
 import { Press, SlotBarSeat, ease } from "./motion";
 
 /** A page: safe area, keyboard handling, scrolling, and a phone-width column on large web screens. */
@@ -31,8 +32,11 @@ export function Screen({
 }) {
   const colors = useColors();
   const width = wide ? "max-w-[1100px]" : "max-w-[480px]";
+  // Tab pages leave room for the floating tab bar.
+  const inTabs = useSegments()[0] === "(tabs)";
   return (
-    <SafeAreaView className="flex-1 bg-page">
+    <SafeAreaView className="flex-1 bg-page" edges={inTabs ? ["top", "left", "right"] : undefined}>
+      <Backdrop />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {title || back ? (
           <View className={`mx-auto w-full ${width} flex-row items-center gap-2 px-4 py-3`}>
@@ -41,22 +45,22 @@ export function Screen({
                 accessibilityRole="button"
                 accessibilityLabel="Back"
                 onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                className="h-11 w-11 items-center justify-center rounded-lg"
+                className={`h-11 w-11 items-center justify-center rounded-lg border border-line bg-card ${glass}`}
               >
                 <Ionicons name="chevron-back" size={24} color={colors.ink} />
               </Pressable>
             ) : null}
-            <Text accessibilityRole="header" className="flex-1 font-display text-xl uppercase tracking-wide text-ink">
+            <Text accessibilityRole="header" className="flex-1 font-display text-xl tracking-tight text-ink">
               {title}
             </Text>
             {right}
           </View>
         ) : null}
         {fixed ? (
-          <View className={`mx-auto w-full ${width} flex-1 gap-3 px-4 pb-3 pt-2`}>{children}</View>
+          <View className={`mx-auto w-full ${width} flex-1 gap-3 px-4 pt-2 ${inTabs ? "pb-28" : "pb-3"}`}>{children}</View>
         ) : (
           <ScrollView contentContainerClassName="grow" keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
-            <View className={`mx-auto w-full ${width} grow gap-4 px-4 pb-6 pt-2`}>{children}</View>
+            <View className={`mx-auto w-full ${width} grow gap-4 px-4 pt-2 ${inTabs ? "pb-28" : "pb-6"}`}>{children}</View>
           </ScrollView>
         )}
       </KeyboardAvoidingView>
@@ -73,12 +77,12 @@ export function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={unread ? `Notifications, ${unread} unread` : "Notifications"}
       onPress={() => router.push("/notifications")}
-      className="h-11 w-11 items-center justify-center"
+      className={`h-11 w-11 items-center justify-center rounded-lg border border-line bg-card ${glass}`}
     >
       <Ionicons name="notifications-outline" size={24} color={colors.ink} />
       {unread ? (
         <Animated.View key={unread} entering={ZoomIn.duration(260).easing(ease).reduceMotion(ReduceMotion.System)} style={{ position: "absolute", right: 2, top: 2 }}>
-          <View className="h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1">
+          <View className="h-5 min-w-5 items-center justify-center rounded-full border border-accent-line bg-accent-glass px-1">
             <Text className="text-xs font-bold text-on-accent">{unread > 99 ? "99+" : unread}</Text>
           </View>
         </Animated.View>
@@ -101,7 +105,7 @@ export function SlotBar({ taken, total }: { taken: number; total: number }) {
 /** A small label such as a rank or a needed role. */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <View className="rounded-tag bg-raised px-2 py-0.5">
+    <View className="rounded-tag border border-line bg-raised px-2 py-0.5">
       <Text className="text-xs font-semibold text-muted">{children}</Text>
     </View>
   );
@@ -112,7 +116,7 @@ export function Disclosure({ title, children, openByDefault = false }: { title: 
   const [open, setOpen] = useState(openByDefault);
   const colors = useColors();
   return (
-    <View className="overflow-hidden rounded-[10px] border border-line bg-card">
+    <View className={`overflow-hidden rounded-2xl border border-line bg-card ${glass}`}>
       <Press
         accessibilityRole="button"
         accessibilityLabel={`${title}, optional`}
@@ -134,7 +138,7 @@ export function Disclosure({ title, children, openByDefault = false }: { title: 
 }
 
 export function Heading({ children }: { children: ReactNode }) {
-  return <Text accessibilityRole="header" className="font-display text-2xl uppercase tracking-wide text-ink">{children}</Text>;
+  return <Text accessibilityRole="header" className="font-display text-2xl tracking-tight text-ink">{children}</Text>;
 }
 
 export function Muted({ children, center }: { children: ReactNode; center?: boolean }) {
@@ -166,8 +170,8 @@ export function Field({ label, hint, error, onFocus, onBlur, ...input }: FieldPr
         placeholderTextColor={colors.muted}
         cursorColor={colors.accentText}
         selectionColor={colors.accent}
-        className={`min-h-[48px] rounded-[10px] border bg-card px-3 text-base text-ink ${error ? "border-bad border-2" : focused ? "border-accent" : "border-line"}`}
-        style={{ fontFamily: "Barlow_400Regular" }}
+        className={`min-h-[48px] rounded-lg border bg-card px-3 text-base text-ink ${glass} ${error ? "border-bad border-2" : focused ? "border-accent" : "border-line"}`}
+        style={{ fontFamily: "Inter_400Regular" }}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
@@ -215,8 +219,8 @@ export function Button({
 }) {
   const colors = useColors();
   const styles = {
-    primary: { box: "bg-accent", text: "text-on-accent" },
-    secondary: { box: "border border-line bg-card", text: "text-ink" },
+    primary: { box: "border border-accent-line bg-accent-glass web:shadow-button web:backdrop-blur-[16px]", text: "text-on-accent" },
+    secondary: { box: `border border-line bg-card ${glass}`, text: "text-ink" },
     ghost: { box: "", text: "text-accent-text" },
   }[variant];
   const off = busy || disabled;
@@ -227,7 +231,7 @@ export function Button({
       accessibilityState={{ disabled: !!off, busy: !!busy }}
       disabled={off}
       onPress={onPress}
-      className={`min-h-[48px] items-center justify-center rounded-[10px] px-4 ${styles.box} ${off ? "opacity-50" : ""}`}
+      className={`min-h-[48px] items-center justify-center rounded-lg px-4 ${styles.box} ${off ? "opacity-50" : ""}`}
     >
       {busy ? (
         <ActivityIndicator color={variant === "primary" ? colors.onAccent : colors.accentText} />
@@ -245,22 +249,46 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      className={`min-h-[44px] justify-center rounded-[10px] border px-4 ${selected ? "border-accent bg-accent" : "border-line bg-card"}`}
+      className={`min-h-[44px] justify-center rounded-lg border px-4 ${selected ? "border-accent-line bg-accent-glass web:shadow-button" : `border-line bg-card ${glass}`}`}
     >
       <Text className={selected ? "font-semibold text-on-accent" : "font-medium text-ink"}>{label}</Text>
     </Press>
   );
 }
 
+/** Switches between views of one page: a glass track with the chosen tab as a brighter pane. */
+export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+  return (
+    <View accessibilityRole="tablist" className={`flex-row gap-1 rounded-xl border border-line bg-card p-1 ${glass}`}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Press
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityLabel={o.label}
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(o.value)}
+            grow
+            className={`min-h-[40px] items-center justify-center rounded-lg border ${on ? "border-hi-line bg-glass-hi web:shadow-hi" : "border-transparent"}`}
+          >
+            <Text className={`font-semibold ${on ? "text-ink" : "text-muted"}`}>{o.label}</Text>
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Banner({ tone = "info", children }: { tone?: "info" | "ok" | "bad"; children: ReactNode }) {
   const styles = {
-    info: { box: "bg-accent-soft", text: "text-soft-text" },
-    ok: { box: "bg-ok-soft", text: "text-ok" },
-    bad: { box: "bg-bad-soft", text: "text-bad" },
+    info: { box: "border-accent-line bg-accent-soft", text: "text-soft-text" },
+    ok: { box: "border-ok/40 bg-ok-soft", text: "text-ok" },
+    bad: { box: "border-bad/50 bg-bad-soft", text: "text-bad" },
   }[tone];
   return (
     <Animated.View entering={FadeInDown.duration(300).easing(ease).reduceMotion(ReduceMotion.System)}>
-      <View accessibilityRole={tone === "bad" ? "alert" : undefined} className={`rounded-[10px] p-3 ${styles.box}`}>
+      <View accessibilityRole={tone === "bad" ? "alert" : undefined} className={`rounded-xl border p-3 ${glass} ${styles.box}`}>
         <Text className={`text-sm leading-5 ${styles.text}`}>{children}</Text>
       </View>
     </Animated.View>
@@ -273,7 +301,7 @@ export function Steps({ current, label }: { current: 1 | 2 | 3; label: string })
     <View className="gap-2">
       <View className="flex-row gap-1">
         {[1, 2, 3].map((step) => (
-          <View key={step} className={`h-1 flex-1 rounded-full ${step <= current ? "bg-accent" : "bg-raised"}`} />
+          <View key={step} className={`h-1 flex-1 rounded-full ${step <= current ? "bg-accent" : "bg-line"}`} />
         ))}
       </View>
       <Muted>

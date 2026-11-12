@@ -2,46 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Arena colours as "R G B" so Tailwind can add opacity. Light first; dark follows the phone. */
+/* Liquid glass. Solid colours as "R G B" so Tailwind can add opacity; glass surfaces as rgba(). Light first; dark follows the phone. */
 :root {
-  --c-page: 243 244 250;
-  --c-card: 255 255 255;
-  --c-raised: 236 238 250;
-  --c-line: 217 220 239;
-  --c-ink: 18 20 42;
-  --c-muted: 86 92 125;
-  --c-accent: 109 63 224;
-  --c-accent-text: 109 63 224;
-  --c-accent-soft: 236 230 255;
-  --c-soft-text: 75 35 181;
+  --c-page: 238 240 248;
+  --c-ink: 15 23 42;
+  --c-muted: 71 85 105;
+  --c-accent: 126 34 206;
+  --c-accent-text: 126 34 206;
+  --c-soft-text: 88 28 135;
   --c-on-accent: 255 255 255;
-  --c-ok: 14 116 144;
-  --c-ok-soft: 224 242 246;
+  --c-ok: 4 120 87;
+  --c-live: 14 116 144;
   --c-warn: 161 98 7;
-  --c-bad: 198 40 40;
-  --c-bad-soft: 253 236 234;
-  --c-bad-solid: 198 40 40;
+  --c-bad: 190 18 60;
+  --c-bad-solid: 190 18 60;
+  --g-card: rgba(255, 255, 255, 0.66);
+  --g-raised: rgba(15, 23, 42, 0.05);
+  --g-line: rgba(15, 23, 42, 0.1);
+  --g-soft: rgba(126, 34, 206, 0.1);
+  --g-hi: rgba(255, 255, 255, 0.78);
+  --g-hi-line: rgba(255, 255, 255, 0.95);
+  --g-accent: rgba(126, 34, 206, 0.86);
+  --g-accent-line: rgba(255, 255, 255, 0.55);
+  --g-ok: rgba(4, 120, 87, 0.08);
+  --g-warn: rgba(161, 98, 7, 0.08);
+  --g-bad: rgba(190, 18, 60, 0.08);
+  --g-code: rgba(243, 232, 255, 0.85);
+  --g-code-line: rgba(126, 34, 206, 0.3);
+  --g-rim: rgba(255, 255, 255, 0.9);
+  --g-drop: rgba(30, 27, 75, 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-page: 11 13 23;
-    --c-card: 21 24 41;
-    --c-raised: 30 34 56;
-    --c-line: 42 47 74;
-    --c-ink: 238 240 251;
-    --c-muted: 154 161 194;
-    --c-accent: 124 76 232;
-    --c-accent-text: 167 139 250;
-    --c-accent-soft: 42 33 80;
-    --c-soft-text: 201 184 255;
+    --c-page: 11 14 20;
+    --c-ink: 240 244 252;
+    --c-muted: 148 163 184;
+    --c-accent: 168 85 247;
+    --c-accent-text: 192 132 252;
+    --c-soft-text: 233 213 255;
     --c-on-accent: 255 255 255;
-    --c-ok: 34 211 238;
-    --c-ok-soft: 14 47 58;
-    --c-warn: 251 191 36;
-    --c-bad: 255 138 128;
-    --c-bad-soft: 58 26 30;
-    --c-bad-solid: 198 40 40;
+    --c-ok: 0 255 163;
+    --c-live: 0 240 255;
+    --c-warn: 255 184 0;
+    --c-bad: 255 79 129;
+    --c-bad-solid: 190 18 60;
+    --g-card: rgba(17, 22, 34, 0.72);
+    --g-raised: rgba(255, 255, 255, 0.06);
+    --g-line: rgba(255, 255, 255, 0.08);
+    --g-soft: rgba(168, 85, 247, 0.16);
+    --g-hi: rgba(255, 255, 255, 0.1);
+    --g-hi-line: rgba(255, 255, 255, 0.16);
+    --g-accent: rgba(168, 85, 247, 0.78);
+    --g-accent-line: rgba(216, 180, 254, 0.45);
+    --g-ok: rgba(0, 255, 163, 0.08);
+    --g-warn: rgba(255, 184, 0, 0.1);
+    --g-bad: rgba(255, 79, 129, 0.1);
+    --g-code: rgba(46, 32, 70, 0.88);
+    --g-code-line: rgba(192, 132, 252, 0.28);
+    --g-rim: rgba(255, 255, 255, 0.08);
+    --g-drop: rgba(0, 0, 0, 0.37);
   }
 }
 
@@ -58,5 +78,5 @@ textarea {
   caret-color: rgb(var(--c-accent-text));
 }
 * {
-  scrollbar-color: rgb(var(--c-line)) transparent;
+  scrollbar-color: var(--g-line) transparent;
 }
