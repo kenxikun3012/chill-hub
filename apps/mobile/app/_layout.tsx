@@ -55,9 +55,11 @@ function Routes() {
       <Stack.Protected guard={looking}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="players/[id]" />
+        <Stack.Screen name="post/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={approved}>
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="write-post" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="notification-settings" />
       </Stack.Protected>

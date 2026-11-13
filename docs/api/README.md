@@ -190,6 +190,18 @@ Legend: 🌐 public (no user needed) · ⏳ pending OK · 🛡 moderator/admin �
 | GET | `/lobbies/:id/ratings/mine` | members | My ratings in this lobby |
 | PUT | `/lobbies/:id/ratings/:rateeId` | members | Rate a teammate `{ "value": "good" \| "no_show" }` after the lobby ends |
 
+### Knowledge
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/posts` | signed in | Guides or news: `?kind=guide\|news` (default guide), `?q=` keyword, `?gameId=`, `?sort=new\|top`, with pagination. Items carry a short `excerpt`, not the text |
+| GET | `/posts/:id` | signed in | One post with its Markdown `body` and what the viewer may do (`viewer`) |
+| POST | `/posts` | approved | Write a guide `{ kind, title, body, gameId? }`. `kind: "news"` needs an admin, organizer or moderator |
+| PATCH | `/posts/:id` | author | Change the title, text or game |
+| DELETE | `/posts/:id` | author, staff | Delete for good |
+| PATCH | `/posts/:id/hidden` | moderator, admin | `{ "hidden": true \| false }`: a hidden post is only seen by its author and the staff |
+| PUT / DELETE | `/posts/:id/vote` | approved | Upvote or take it back. Safe to repeat; not allowed on your own post |
+
 ### Staff
 
 | Method | Path | Who | Purpose |
@@ -262,6 +274,7 @@ apps/api/src
    ├─ profiles/      /profiles, /me/profile, /me/in-game-accounts
    ├─ lobbies/       /lobbies (+ members, join requests, chat), lobby rules and presenter
    ├─ ratings/       /lobbies/:id/ratings, /users/:id/reputation
+   ├─ posts/         /posts (guides and news, votes, hide)
    ├─ notifications/ /me/notifications, preferences, push tokens
    ├─ settings/      /settings
    └─ health/        /health

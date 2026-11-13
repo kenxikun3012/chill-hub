@@ -111,11 +111,31 @@ The wireframes still show the earlier sign-up order.
 
 Decided 2026-11-07 (spec v1.1). The "How was your team?" notification opens a **Rate your team** screen, and a closed lobby's page has a card that opens it too; the wireframes had it pop up instead. Each teammate who was in the lobby when it ended gets **Good teammate** or **No-show**. A rating can be changed for 24 hours, then locks. New ratings are taken for 7 days after the lobby ends, the same as the chat. Lobby cards and the lobby page show the host's thumbs-up total. Flagging players with many no-shows to moderators (REP-04) comes with the moderation queue.
 
+## After MVP-1: branch `v2.0`
+
+Decided 2026-11-13. The rest of the spec's MVP is built on the `v2.0` branch. Each feature gets a short branch and is merged into `v2.0` on its own. New features come before a beta, because a test with students has to wait until the semester break is over.
+
+| Step | Work | Status |
+|---|---|---|
+| K1 | **Knowledge: guides and news**: Knowledge tab, write and read, upvotes, search, game filter, moderator hide | ✅ Built (2026-11-13) |
+| K2 | **Knowledge: Q&A**: questions, answers, votes on answers, accepted answer | ⬜ |
+| K3 | **Knowledge extras**: comments, news and trending guides on Home, images (needs file storage) | ⬜ |
+
+### Knowledge decisions
+
+| Topic | Choice |
+|---|---|
+| Text | Markdown in a plain text box with a Preview, instead of the spec's rich-text editor: one behaviour on Android and web, no stored HTML to sanitise |
+| Images | None until file storage exists. Image links are not allowed, so the app never loads outside content |
+| News authors | Admins, organizers and moderators |
+| Hidden posts | Seen only by the author and the staff. Reports and the moderation queue come later; until then staff hide a post from its page |
+| Staff | Can read and write knowledge content; only lobbies are closed to them |
+| Upvotes | One per person, not on your own post. The total is stored on the post so "most upvoted" needs no counting |
+
 ## Later increments (from the spec)
 
 - ID photo upload with 30-day deletion (ACC-08), and profile photos (PRO-01), once file storage is set up
 - Student ID list import and check (ACC-14), once the club has collected the data
-- Knowledge sharing: guides, Q&A, news
 - Reporting and moderation queue, audit log
 - Admin panel: dashboard, users, games catalogue, settings
 - Tournaments, leaderboards, badges (Phase 2)

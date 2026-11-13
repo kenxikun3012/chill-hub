@@ -1,6 +1,6 @@
 // Chill Hub database schema: MVP-1 (increment 1).
 // Covers accounts & approval, profiles, games catalogue, lobbies, lobby chat, ratings and notifications.
-// Knowledge sharing, moderation and tournaments are added in later increments.
+// Knowledge sharing starts with guides and news (posts, post_votes). Q&A, moderation and tournaments come later.
 // Conventions (see docs/database/README.md): PascalCase models / camelCase fields in code,
 // snake_case tables and columns in PostgreSQL, text IDs (UUID strings), timestamps in UTC.
 
@@ -93,6 +93,13 @@ enum RatingValue {
   @@map("rating_value")
 }
 
+enum PostKind {
+  guide
+  news
+
+  @@map("post_kind")
+}
+
 enum NotificationGroup {
   account
   lobbies
@@ -160,6 +167,9 @@ model User {
   notificationPreferences NotificationPreference[]
   pushTokens              PushToken[]
   settingsUpdated         Setting[]
+  posts                   Post[]                   @relation("PostAuthor")
+  postsHidden             Post[]                   @relation("PostHiddenBy")
+  postVotes               PostVote[]
 
   @@index([status])
   @@map("users")
@@ -320,6 +330,7 @@ model Game {
   modes          GameMode[]
   inGameAccounts InGameAccount[]
   lobbies        Lobby[]
+  posts          Post[]
 
   @@map("games")
 }
@@ -487,6 +498,47 @@ model Rating {
   @@unique([lobbyId, raterId, rateeId])
   @@index([rateeId])
   @@map("ratings")
+}
+
+// ============================================================
+// Knowledge sharing: guides and news (KNO-01, KNO-03 to KNO-06)
+// ============================================================
+
+model Post {
+  id         String    @id @default(uuid())
+  kind       PostKind
+  authorId   String    @map("author_id")
+  gameId     String?   @map("game_id")
+  title      String
+  body       String // Markdown
+  // Kept in step with post_votes in the same transaction, so "most upvoted" sorts without counting.
+  voteCount  Int       @default(0) @map("vote_count")
+  // Set by a moderator (KNO-06): hidden from everyone except the author and staff.
+  hiddenAt   DateTime? @map("hidden_at")
+  hiddenById String?   @map("hidden_by_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  author   User       @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  hiddenBy User?      @relation("PostHiddenBy", fields: [hiddenById], references: [id], onDelete: SetNull)
+  game     Game?      @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  votes    PostVote[]
+
+  @@index([kind, createdAt])
+  @@index([kind, voteCount])
+  @@map("posts")
+}
+
+model PostVote {
+  postId    String   @map("post_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@map("post_votes")
 }
 
 // ============================================================

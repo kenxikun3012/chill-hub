@@ -30,6 +30,7 @@ MVP-1 delivers these features, and the schema covers exactly what they need:
 | c. Lobby CRUD | `lobbies`, `lobby_needed_roles`, `lobby_members`, `lobby_join_requests`, `chat_messages` |
 | d. Real-time notifications | `notifications`, `notification_preferences`, `push_tokens` |
 | e. Post-match feedback | `ratings` |
+| f. Knowledge sharing: guides and news (added on `v2.0`) | `posts`, `post_votes` |
 | Shared reference data | `games`, `game_ranks`, `game_roles`, `game_modes`, `settings` |
 
 ## 2. Entity-relationship diagram
@@ -190,6 +191,13 @@ The full ERD for all phases (including knowledge, moderation and tournaments) is
 | `lobby_join_requests` | Requests to join a private lobby (LOB-05). | One row per (lobby, player); asking again after a decline updates the row. |
 | `chat_messages` | Lobby chat (LOB-11). | `kind = system` rows (joins, leaves, code changes) have no `sender_id`. Deleted 7 days after the lobby closes by a scheduled job. |
 
+### Knowledge sharing
+
+| Table | Purpose | Key points |
+|---|---|---|
+| `posts` | Guides and news (KNO-01, KNO-04). | `body` is Markdown. `game_id` is optional. `vote_count` is kept in step with `post_votes` in the same transaction. `hidden_at` set by a moderator hides it from everyone but the author and staff (KNO-06). |
+| `post_votes` | One upvote per (post, user) (KNO-03). | Primary key is the pair, so a second upvote changes nothing. |
+
 ### Feedback and notifications
 
 | Table | Purpose | Key points |
@@ -213,6 +221,7 @@ The full ERD for all phases (including knowledge, moderation and tournaments) is
 | `join_request_status` | pending, accepted, declined, cancelled |
 | `chat_message_kind` | user, system |
 | `rating_value` | good, no_show |
+| `post_kind` | guide, news |
 | `notification_group` | account, lobbies, lobby_chat, knowledge, news |
 | `notification_type` | account_approved, account_rejected, join_request_received, join_request_accepted, join_request_declined, lobby_member_joined, lobby_member_left, lobby_code_changed, lobby_starting_soon, lobby_closed, rate_teammates, chat_message |
 
