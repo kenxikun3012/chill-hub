@@ -1,4 +1,3 @@
-import { glass } from "../src/lib/theme";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
@@ -71,7 +70,7 @@ function RequestPanel({ request, onDecided }: { request: QueueItem; onDecided: (
   }
 
   return (
-    <View className={`gap-4 rounded-2xl border border-line bg-card p-4 ${glass}`}>
+    <View className="gap-4 border-2 border-line p-4">
       <Text className="text-lg font-semibold text-ink">{request.user.name}</Text>
       {request.user.emailVerified ? <Banner tone="ok">Email verified</Banner> : <Banner tone="bad">Email not verified</Banner>}
       <Detail label="Student ID number" value={request.user.studentIdNumber ?? "Not given"} />
@@ -140,7 +139,7 @@ function JoinCodeCard() {
   }
 
   return (
-    <View className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+    <View className="gap-2 border-2 border-line p-3">
       <Text className="font-semibold text-ink">Club join code</Text>
       <Muted>Students need this code to sign up. Share it in the club chat. Leave it empty to let anyone start a sign-up.</Muted>
       {error ? <Banner tone="bad">{error}</Banner> : null}
@@ -217,7 +216,7 @@ export default function AdminApprovals() {
                 accessibilityLabel={`Review ${r.user.name}`}
                 accessibilityState={{ selected: r.id === selectedId }}
                 onPress={() => setSelectedId(r.id)}
-                className={`gap-0.5 rounded-2xl border p-3 ${r.id === selectedId ? "border-accent-line bg-accent-soft" : "border-line bg-card"} ${glass}`}
+                className={`gap-0.5 border-2 p-3 ${r.id === selectedId ? "border-ink bg-raised" : "border-line"}`}
               >
                 <Text className="font-semibold text-ink">{r.user.name}</Text>
                 <Muted>

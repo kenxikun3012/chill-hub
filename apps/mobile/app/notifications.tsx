@@ -1,9 +1,8 @@
-import { glass } from "../src/lib/theme";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Text } from "../src/components/text";
-import { Banner, Button, Muted, Screen } from "../src/components/ui";
+import { Banner, Button, Empty, Muted, Screen } from "../src/components/ui";
 import { api, errorMessage } from "../src/lib/api";
 import type { Page } from "../src/lib/lobby";
 import { useLiveReload, useRealtime } from "../src/lib/realtime";
@@ -94,14 +93,17 @@ export default function Notifications() {
           accessibilityRole="button"
           accessibilityLabel={`${n.readAt ? "" : "Unread: "}${n.title}. ${n.body}`}
           onPress={() => void open(n)}
-          className={`gap-0.5 rounded-2xl border p-3 ${n.readAt ? "border-line bg-card" : "border-accent-line bg-accent-soft"} ${glass}`}
+          className="flex-row items-start gap-3 border-b border-line py-3 active:bg-raised"
         >
-          <Text className={n.readAt ? "text-ink" : "font-semibold text-ink"}>{n.title}</Text>
-          {n.body ? <Muted>{n.body}</Muted> : null}
-          <Text className="text-xs text-muted">{ago(n.createdAt)}</Text>
+          <View className={`mt-1.5 h-[9px] w-[9px] ${n.readAt ? "bg-line" : "bg-accent"}`} />
+          <View className="flex-1 gap-0.5">
+            <Text className={n.readAt ? "text-ink" : "font-semibold text-ink"}>{n.title}</Text>
+            {n.body ? <Muted>{n.body}</Muted> : null}
+            <Text className="text-xs text-muted">{ago(n.createdAt)}</Text>
+          </View>
         </Pressable>
       ))}
-      {items && !items.length ? <Muted center>Nothing here yet.</Muted> : null}
+      {items && !items.length ? <Empty title="All quiet">Join requests, lobby changes and admin decisions show up here.</Empty> : null}
       {nextCursor ? <Button title="Load more" variant="secondary" onPress={loadMore} /> : null}
       <View className="items-center">
         <Button title="Notification settings" variant="ghost" onPress={() => router.push("/notification-settings")} />

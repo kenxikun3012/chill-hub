@@ -2,81 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Liquid glass. Solid colours as "R G B" so Tailwind can add opacity; glass surfaces as rgba(). Light first; dark follows the phone. */
+/* Pixel Specimen. Flat colours only, as "R G B" so Tailwind can add opacity. Light first; dark follows the phone. */
 :root {
-  --c-page: 238 240 248;
-  --c-ink: 15 23 42;
-  --c-muted: 71 85 105;
-  --c-accent: 126 34 206;
-  --c-accent-text: 126 34 206;
-  --c-soft-text: 88 28 135;
+  --c-page: 236 236 234;
+  --c-card: 247 247 245;
+  --c-raised: 223 223 220;
+  --c-line: 190 190 185;
+  --c-ink: 14 14 14;
+  --c-muted: 82 82 76;
+  --c-accent: 109 40 217;
+  --c-accent-text: 109 40 217;
+  --c-accent-soft: 226 217 247;
+  --c-soft-text: 76 29 149;
   --c-on-accent: 255 255 255;
-  --c-ok: 4 120 87;
-  --c-live: 14 116 144;
-  --c-warn: 161 98 7;
-  --c-bad: 190 18 60;
-  --c-bad-solid: 190 18 60;
-  --g-card: rgba(255, 255, 255, 0.66);
-  --g-raised: rgba(15, 23, 42, 0.05);
-  --g-line: rgba(15, 23, 42, 0.1);
-  --g-soft: rgba(126, 34, 206, 0.1);
-  --g-hi: rgba(255, 255, 255, 0.78);
-  --g-hi-line: rgba(255, 255, 255, 0.95);
-  --g-accent: rgba(126, 34, 206, 0.86);
-  --g-accent-line: rgba(255, 255, 255, 0.55);
-  --g-ok: rgba(4, 120, 87, 0.08);
-  --g-warn: rgba(161, 98, 7, 0.08);
-  --g-bad: rgba(190, 18, 60, 0.08);
-  --g-code: rgba(243, 232, 255, 0.85);
-  --g-code-line: rgba(126, 34, 206, 0.3);
-  --g-rim: rgba(255, 255, 255, 0.9);
-  --g-drop: rgba(30, 27, 75, 0.1);
+  --c-ok: 11 110 56;
+  --c-ok-soft: 214 236 222;
+  --c-warn: 133 84 0;
+  --c-warn-soft: 243 229 196;
+  --c-bad: 186 24 60;
+  --c-bad-soft: 247 219 225;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-page: 11 14 20;
-    --c-ink: 240 244 252;
-    --c-muted: 148 163 184;
-    --c-accent: 168 85 247;
-    --c-accent-text: 192 132 252;
-    --c-soft-text: 233 213 255;
-    --c-on-accent: 255 255 255;
-    --c-ok: 0 255 163;
-    --c-live: 0 240 255;
-    --c-warn: 255 184 0;
-    --c-bad: 255 79 129;
-    --c-bad-solid: 190 18 60;
-    --g-card: rgba(17, 22, 34, 0.72);
-    --g-raised: rgba(255, 255, 255, 0.06);
-    --g-line: rgba(255, 255, 255, 0.08);
-    --g-soft: rgba(168, 85, 247, 0.16);
-    --g-hi: rgba(255, 255, 255, 0.1);
-    --g-hi-line: rgba(255, 255, 255, 0.16);
-    --g-accent: rgba(168, 85, 247, 0.78);
-    --g-accent-line: rgba(216, 180, 254, 0.45);
-    --g-ok: rgba(0, 255, 163, 0.08);
-    --g-warn: rgba(255, 184, 0, 0.1);
-    --g-bad: rgba(255, 79, 129, 0.1);
-    --g-code: rgba(46, 32, 70, 0.88);
-    --g-code-line: rgba(192, 132, 252, 0.28);
-    --g-rim: rgba(255, 255, 255, 0.08);
-    --g-drop: rgba(0, 0, 0, 0.37);
+    --c-page: 14 14 14;
+    --c-card: 24 24 23;
+    --c-raised: 36 36 34;
+    --c-line: 58 58 55;
+    --c-ink: 236 236 234;
+    --c-muted: 163 163 160;
+    --c-accent: 181 123 255;
+    --c-accent-text: 181 123 255;
+    --c-accent-soft: 38 26 61;
+    --c-soft-text: 217 194 255;
+    --c-on-accent: 14 14 14;
+    --c-ok: 91 227 140;
+    --c-ok-soft: 18 44 28;
+    --c-warn: 255 194 74;
+    --c-warn-soft: 51 38 12;
+    --c-bad: 255 122 143;
+    --c-bad-soft: 56 19 27;
   }
 }
 
-/* Parts of the browser we didn't draw: selection, caret, scrollbars, native controls. */
+/* Parts of the browser we didn't draw: selection, caret, scrollbars, focus rings, native controls. */
 html {
   color-scheme: light dark;
   accent-color: rgb(var(--c-accent));
+  background: rgb(var(--c-page));
 }
 ::selection {
-  background: rgb(var(--c-accent) / 0.35);
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
 }
 input,
 textarea {
   caret-color: rgb(var(--c-accent-text));
 }
 * {
-  scrollbar-color: var(--g-line) transparent;
+  scrollbar-color: rgb(var(--c-line)) transparent;
+  scrollbar-width: thin;
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
 }

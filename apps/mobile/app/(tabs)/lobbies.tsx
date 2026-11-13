@@ -1,9 +1,9 @@
-import { glass } from "../../src/lib/theme";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, View } from "react-native";
 import { ChipGroup, GamesButton, GamesPanel, LobbyCard, toOptions } from "../../src/components/lobby";
-import { Banner, Button, Muted, Screen } from "../../src/components/ui";
+import { Banner, Button, Empty, Screen } from "../../src/components/ui";
+import { useWide } from "../../src/lib/theme";
 import { api, errorMessage } from "../../src/lib/api";
 import type { Lobby, LobbyGame, Page } from "../../src/lib/lobby";
 import { useLiveReload } from "../../src/lib/realtime";
@@ -41,6 +41,7 @@ function toQuery(f: Filters) {
 /** Browse open lobbies (LOB-06). Full lobbies are hidden by the API (LOB-08). */
 export default function Lobbies() {
   const waiting = useSession().stage === "pending"; // can look, but not join (ACC-06)
+  const desktop = useWide();
   const [games, setGames] = useState<LobbyGame[]>([]);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
@@ -99,25 +100,27 @@ export default function Lobbies() {
   const activeCount = [filters.modeId, filters.rankId, filters.roleId, filters.voice, filters.visibility, filters.when].filter(Boolean).length;
 
   return (
-    <Screen title="Lobbies" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+    <Screen title="Lobbies" wide count={loaded && !nextCursor && lobbies.length ? lobbies.length : undefined} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
       {waiting ? <Banner>Waiting for approval. You can look around, but you can't join a lobby yet.</Banner> : null}
-      <View className="flex-row items-center gap-2">
+      <View className="max-w-[560px] flex-row items-center gap-2">
         <GamesButton count={filters.gameIds.length} open={showGames} onPress={() => setShowGames(!showGames)} />
         <View>
           <Button title={activeCount ? `Filters · ${activeCount}` : "Filters"} variant="secondary" onPress={() => setShowFilters(!showFilters)} />
         </View>
       </View>
       {showGames ? (
+        <View className="max-w-[560px]">
         <GamesPanel
           games={games}
           selected={filters.gameIds}
           onChange={(gameIds) => setFilters({ ...filters, gameIds, modeId: null, rankId: null, roleId: null })}
           onDone={() => setShowGames(false)}
         />
+        </View>
       ) : null}
 
       {showFilters ? (
-        <View className={`gap-3 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+        <View className="max-w-[560px] gap-4 border-2 border-ink p-3">
           {game ? (
             <>
               <ChipGroup label="Mode" options={toOptions(game.modes)} value={filters.modeId} onChange={(modeId) => set({ modeId })} />
@@ -157,10 +160,22 @@ export default function Lobbies() {
       ) : null}
 
       {error ? <Banner tone="bad">{error}</Banner> : null}
-      {lobbies.map((lobby, i) => (
-        <LobbyCard key={lobby.id} lobby={lobby} index={i} />
-      ))}
-      {loaded && !lobbies.length && !error ? <Muted center>{waiting ? "No open lobbies match." : "No open lobbies match. Why not create one?"}</Muted> : null}
+      {lobbies.length ? (
+        <View className={desktop ? "flex-row flex-wrap justify-between" : ""}>
+          {lobbies.map((lobby, i) => (
+            <View key={lobby.id} className={desktop ? "w-[48%]" : ""}>
+              <LobbyCard lobby={lobby} index={i} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {loaded && !lobbies.length && !error ? (
+        <View className="max-w-[560px]">
+          <Empty title="Nothing open" action={waiting ? undefined : <Button title="Create a lobby" onPress={() => router.push("/create")} />}>
+            {waiting ? "No open lobbies match right now. Check back soon." : "No open lobbies match. Post one and classmates can take a slot."}
+          </Empty>
+        </View>
+      ) : null}
       {nextCursor ? <Button title="Load more" variant="secondary" onPress={loadMore} /> : null}
     </Screen>
   );

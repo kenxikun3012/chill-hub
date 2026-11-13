@@ -1,9 +1,8 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Platform, View } from "react-native";
-import { Text } from "../../src/components/text";
 import { LobbyCard } from "../../src/components/lobby";
-import { Banner, Button, Heading, Muted, NotificationBell, Screen } from "../../src/components/ui";
+import { Banner, Button, Empty, Muted, NotificationBell, Screen, SectionTitle } from "../../src/components/ui";
 import { WaitingCard } from "../../src/components/waiting";
 import { useLiveReload } from "../../src/lib/realtime";
 import { api, errorMessage } from "../../src/lib/api";
@@ -33,7 +32,7 @@ export default function Home() {
 
   if (waiting) {
     return (
-      <Screen title="Chill Hub" right={<Button title="Log out" variant="ghost" onPress={logOut} />}>
+      <Screen title="Home" right={<Button title="Log out" variant="ghost" onPress={logOut} />}>
         <WaitingCard />
         <Button title="Look at the lobbies" onPress={() => router.push("/lobbies")} />
       </Screen>
@@ -41,16 +40,7 @@ export default function Home() {
   }
 
   return (
-    <Screen
-      title="Chill Hub"
-      right={
-        <View className="flex-row items-center">
-          <NotificationBell />
-          <Button title="Log out" variant="ghost" onPress={logOut} />
-        </View>
-      }
-    >
-      <Heading>Hi, {account?.profile?.displayName}</Heading>
+    <Screen title="Home" right={<NotificationBell />}>
       {account?.status === "suspended" ? (
         <Banner tone="bad">
           Your account is suspended{account.suspendedUntil ? ` until ${new Date(account.suspendedUntil).toLocaleString()}` : ""}. You can
@@ -58,23 +48,30 @@ export default function Home() {
         </Banner>
       ) : null}
       {error ? <Banner tone="bad">{error}</Banner> : null}
-      {staff ? <Muted>This is a staff account, so lobbies aren't available.</Muted> : (
-      <Text accessibilityRole="header" className="font-display text-xs uppercase tracking-widest text-muted">
-        My lobbies
-      </Text>
-      )}
-      {lobbies?.map((lobby, i) => (
-        <LobbyCard key={lobby.id} lobby={lobby} index={i} />
-      ))}
+      {staff ? <Muted>This is a staff account, so lobbies aren't available.</Muted> : <SectionTitle>My lobbies</SectionTitle>}
+      {lobbies?.length ? (
+        <View>
+          {lobbies.map((lobby, i) => (
+            <LobbyCard key={lobby.id} lobby={lobby} index={i} />
+          ))}
+        </View>
+      ) : null}
       {lobbies && !lobbies.length ? (
-        <>
-          <Muted>You're not in any lobbies yet.</Muted>
-          <Button title="Find a lobby" onPress={() => router.push("/lobbies")} />
-          <Button title="Create a lobby" variant="secondary" onPress={() => router.push("/create")} />
-        </>
+        <Empty
+          title="No lobby yet"
+          action={
+            <View className="gap-2">
+              <Button title="Find a lobby" onPress={() => router.push("/lobbies")} />
+              <Button title="Create a lobby" variant="secondary" onPress={() => router.push("/create")} />
+            </View>
+          }
+        >
+          Take an open slot in someone's lobby, or post your own with the in-game code.
+        </Empty>
       ) : null}
       {Platform.OS === "web" && account?.roles.includes("admin") ? (
         <>
+          <SectionTitle>Admin</SectionTitle>
           <Button title="Sign-up approvals" variant="secondary" onPress={() => router.push("/admin")} />
           <Button title="People and lobbies" variant="secondary" onPress={() => router.push("/admin-people")} />
         </>

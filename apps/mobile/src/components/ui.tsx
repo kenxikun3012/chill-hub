@@ -4,17 +4,16 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewProps, type TextInputProps } from "react-native";
 import { Text } from "./text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, { ZoomIn, FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useRealtime } from "../lib/realtime";
-import { glass, useColors } from "../lib/theme";
-import { Backdrop } from "./backdrop";
-import { Press, SlotBarSeat, ease } from "./motion";
+import { useColors, useWide } from "../lib/theme";
+import { Press, SlotBarSeat } from "./motion";
 
-/** A page: safe area, keyboard handling, scrolling, and a phone-width column on large web screens. */
+/** A page: safe area, keyboard handling, scrolling, and the page header. Tab pages get the big pixel title; pages you go back from get a smaller one. */
 export function Screen({
   title,
   back,
   right,
+  count,
   wide,
   fixed,
   refreshControl,
@@ -23,7 +22,9 @@ export function Screen({
   title?: string;
   back?: boolean;
   right?: ReactNode;
-  /** Desktop width, for the admin pages. */
+  /** A number shown beside a tab page's title, such as how many lobbies are open. */
+  count?: number;
+  /** Uses the full desktop width, for lists and the admin pages. */
   wide?: boolean;
   /** Fills the screen without scrolling, for pages that scroll a part of themselves (chat). */
   fixed?: boolean;
@@ -31,36 +32,63 @@ export function Screen({
   children: ReactNode;
 }) {
   const colors = useColors();
-  const width = wide ? "max-w-[1100px]" : "max-w-[480px]";
-  // Tab pages leave room for the floating tab bar.
+  const desktop = useWide();
   const inTabs = useSegments()[0] === "(tabs)";
-  return (
-    <SafeAreaView className="flex-1 bg-page" edges={inTabs ? ["top", "left", "right"] : undefined}>
-      <Backdrop />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        {title || back ? (
-          <View className={`mx-auto w-full ${width} flex-row items-center gap-2 px-4 py-3`}>
-            {back ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Back"
-                onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                className={`h-11 w-11 items-center justify-center rounded-lg border border-line bg-card ${glass}`}
-              >
-                <Ionicons name="chevron-back" size={24} color={colors.ink} />
-              </Pressable>
-            ) : null}
-            <Text accessibilityRole="header" className="flex-1 font-display text-xl tracking-tight text-ink">
-              {title}
-            </Text>
+  // Beside the desktop side rail the page starts at the left; everywhere else it is a centred column.
+  const railed = inTabs && desktop;
+  const column = `w-full ${wide ? "max-w-[1100px]" : railed ? "max-w-[640px]" : "max-w-[520px]"} ${railed ? "px-10" : "mx-auto px-4"}`;
+  const header =
+    inTabs && !back ? (
+      <View className={`${column} gap-3 pt-3`}>
+        {!desktop || right ? (
+          <View className="min-h-[44px] flex-row items-center justify-between">
+            {desktop ? <View /> : <Text className="font-display text-2xl text-ink">Chill Hub</Text>}
             {right}
           </View>
         ) : null}
+        {title ? (
+          <View className="flex-row items-end justify-between border-b-2 border-ink pb-2">
+            <Text accessibilityRole="header" className="font-display text-[80px] leading-[64px] text-ink">
+              {title}
+            </Text>
+            {count !== undefined ? (
+              <Text accessibilityLabel={`${count} in total`} className="font-display text-[50px] leading-[40px] text-accent-text">
+                {String(count).padStart(2, "0")}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    ) : title || back ? (
+      <View className={`${column} flex-row items-center gap-3 py-3`}>
+        {back ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            className="h-11 w-11 items-center justify-center border-2 border-ink active:bg-raised"
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          </Pressable>
+        ) : null}
+        <Text accessibilityRole="header" className="flex-1 font-display text-[40px] leading-[34px] text-ink">
+          {title}
+        </Text>
+        {right}
+      </View>
+    ) : null;
+  return (
+    <SafeAreaView className="flex-1 bg-page" edges={inTabs ? ["top", "left", "right"] : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {fixed ? (
-          <View className={`mx-auto w-full ${width} flex-1 gap-3 px-4 pt-2 ${inTabs ? "pb-28" : "pb-3"}`}>{children}</View>
+          <>
+            {header}
+            <View className={`${column} flex-1 gap-3 pb-3 pt-3`}>{children}</View>
+          </>
         ) : (
           <ScrollView contentContainerClassName="grow" keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
-            <View className={`mx-auto w-full ${width} grow gap-4 px-4 pt-2 ${inTabs ? "pb-28" : "pb-6"}`}>{children}</View>
+            {header}
+            <View className={`${column} grow gap-4 pb-8 pt-4`}>{children}</View>
           </ScrollView>
         )}
       </KeyboardAvoidingView>
@@ -77,21 +105,15 @@ export function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={unread ? `Notifications, ${unread} unread` : "Notifications"}
       onPress={() => router.push("/notifications")}
-      className={`h-11 w-11 items-center justify-center rounded-lg border border-line bg-card ${glass}`}
+      className={`h-11 flex-row items-center gap-2 px-3 ${unread ? "bg-accent" : "border-2 border-ink"}`}
     >
-      <Ionicons name="notifications-outline" size={24} color={colors.ink} />
-      {unread ? (
-        <Animated.View key={unread} entering={ZoomIn.duration(260).easing(ease).reduceMotion(ReduceMotion.System)} style={{ position: "absolute", right: 2, top: 2 }}>
-          <View className="h-5 min-w-5 items-center justify-center rounded-full border border-accent-line bg-accent-glass px-1">
-            <Text className="text-xs font-bold text-on-accent">{unread > 99 ? "99+" : unread}</Text>
-          </View>
-        </Animated.View>
-      ) : null}
+      <Ionicons name={unread ? "notifications" : "notifications-outline"} size={20} color={unread ? colors.onAccent : colors.ink} />
+      {unread ? <Text className="font-display text-2xl text-on-accent">{unread > 99 ? "99+" : unread} new</Text> : null}
     </Press>
   );
 }
 
-/** Seats taken in a lobby, as a row of small bars. */
+/** Seats taken in a lobby, as a row of square pixels. */
 export function SlotBar({ taken, total }: { taken: number; total: number }) {
   return (
     <View accessibilityRole="image" accessibilityLabel={`${taken} of ${total} slots taken`} className="flex-row gap-[3px]">
@@ -105,8 +127,28 @@ export function SlotBar({ taken, total }: { taken: number; total: number }) {
 /** A small label such as a rank or a needed role. */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <View className="rounded-tag border border-line bg-raised px-2 py-0.5">
+    <View className="border border-line px-2 py-0.5">
       <Text className="text-xs font-semibold text-muted">{children}</Text>
+    </View>
+  );
+}
+
+/** A heading for a part of a page, in the pixel face. */
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <Text accessibilityRole="header" className="mt-2 font-display text-[30px] leading-[26px] text-ink">
+      {children}
+    </Text>
+  );
+}
+
+/** What a page shows when it has nothing to list: a pixel headline, one line of help, and the next step. */
+export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <View className="gap-3 border-2 border-dashed border-line p-5">
+      <Text className="font-display text-[40px] leading-[34px] text-ink">{title}</Text>
+      {children ? <Muted>{children}</Muted> : null}
+      {action}
     </View>
   );
 }
@@ -116,29 +158,25 @@ export function Disclosure({ title, children, openByDefault = false }: { title: 
   const [open, setOpen] = useState(openByDefault);
   const colors = useColors();
   return (
-    <View className={`overflow-hidden rounded-2xl border border-line bg-card ${glass}`}>
-      <Press
+    <View className="border-2 border-line">
+      <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}, optional`}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
-        className="min-h-[52px] flex-row items-center gap-2 px-4"
+        className="min-h-[52px] flex-row items-center gap-2 px-4 active:bg-raised"
       >
         <Text className="flex-1 font-semibold text-ink">{title}</Text>
         <Tag>Optional</Tag>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={20} color={colors.muted} />
-      </Press>
-      {open ? (
-        <Animated.View entering={FadeInDown.duration(260).easing(ease).reduceMotion(ReduceMotion.System)}>
-          <View className="gap-4 border-t border-line p-4">{children}</View>
-        </Animated.View>
-      ) : null}
+        <Ionicons name={open ? "remove" : "add"} size={20} color={colors.ink} />
+      </Pressable>
+      {open ? <View className="gap-4 border-t-2 border-line p-4">{children}</View> : null}
     </View>
   );
 }
 
 export function Heading({ children }: { children: ReactNode }) {
-  return <Text accessibilityRole="header" className="font-display text-2xl tracking-tight text-ink">{children}</Text>;
+  return <Text accessibilityRole="header" className="font-display text-[50px] leading-[42px] text-ink">{children}</Text>;
 }
 
 export function Muted({ children, center }: { children: ReactNode; center?: boolean }) {
@@ -147,7 +185,7 @@ export function Muted({ children, center }: { children: ReactNode; center?: bool
 
 export function Link({ children, onPress }: { children: ReactNode; onPress: () => void }) {
   return (
-    <Text accessibilityRole="link" onPress={onPress} className="font-semibold text-accent-text">
+    <Text accessibilityRole="link" onPress={onPress} className="font-semibold text-accent-text underline">
       {children}
     </Text>
   );
@@ -159,19 +197,20 @@ interface FieldProps extends TextInputProps {
   error?: string;
 }
 
-export function Field({ label, hint, error, onFocus, onBlur, ...input }: FieldProps) {
+export function Field({ label, hint, error, onFocus, onBlur, multiline, ...input }: FieldProps) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   return (
-    <View className="gap-1">
+    <View className="gap-1.5">
       <Text className="text-sm font-semibold text-ink">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
         cursorColor={colors.accentText}
         selectionColor={colors.accent}
-        className={`min-h-[48px] rounded-lg border bg-card px-3 text-base text-ink ${glass} ${error ? "border-bad border-2" : focused ? "border-accent" : "border-line"}`}
-        style={{ fontFamily: "Inter_400Regular" }}
+        multiline={multiline}
+        className={`min-h-[48px] border-2 bg-card px-3 text-base text-ink ${multiline ? "min-h-[96px] py-3" : ""} ${error ? "border-bad" : focused ? "border-accent" : "border-line"}`}
+        style={{ fontFamily: "Inter_400Regular", textAlignVertical: multiline ? "top" : "center" }}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
@@ -182,7 +221,7 @@ export function Field({ label, hint, error, onFocus, onBlur, ...input }: FieldPr
         }}
         {...input}
       />
-      {error ? <Text className="text-sm text-bad">{error}</Text> : hint ? <Muted>{hint}</Muted> : null}
+      {error ? <Text className="text-sm font-medium text-bad">{error}</Text> : hint ? <Muted>{hint}</Muted> : null}
     </View>
   );
 }
@@ -196,7 +235,7 @@ export function PasswordField(props: FieldProps) {
         accessibilityRole="button"
         accessibilityLabel={visible ? "Hide password" : "Show password"}
         onPress={() => setVisible(!visible)}
-        className="absolute right-1 top-6 h-12 justify-center px-3"
+        className="absolute right-0.5 top-[26px] h-12 justify-center px-3"
       >
         <Text className="text-sm font-semibold text-accent-text">{visible ? "Hide" : "Show"}</Text>
       </Pressable>
@@ -219,9 +258,9 @@ export function Button({
 }) {
   const colors = useColors();
   const styles = {
-    primary: { box: "border border-accent-line bg-accent-glass web:shadow-button web:backdrop-blur-[16px]", text: "text-on-accent" },
-    secondary: { box: `border border-line bg-card ${glass}`, text: "text-ink" },
-    ghost: { box: "", text: "text-accent-text" },
+    primary: { box: "border-2 border-accent bg-accent", text: "text-on-accent" },
+    secondary: { box: "border-2 border-ink", text: "text-ink" },
+    ghost: { box: "border-2 border-transparent", text: "text-accent-text underline" },
   }[variant];
   const off = busy || disabled;
   return (
@@ -231,7 +270,7 @@ export function Button({
       accessibilityState={{ disabled: !!off, busy: !!busy }}
       disabled={off}
       onPress={onPress}
-      className={`min-h-[48px] items-center justify-center rounded-lg px-4 ${styles.box} ${off ? "opacity-50" : ""}`}
+      className={`min-h-[48px] items-center justify-center px-4 ${styles.box} ${off ? "opacity-40" : ""}`}
     >
       {busy ? (
         <ActivityIndicator color={variant === "primary" ? colors.onAccent : colors.accentText} />
@@ -242,6 +281,7 @@ export function Button({
   );
 }
 
+/** One choice among several. Chosen is inverted (ink on page becomes page on ink), leaving violet for the main action. */
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   return (
     <Press
@@ -249,31 +289,30 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      className={`min-h-[44px] justify-center rounded-lg border px-4 ${selected ? "border-accent-line bg-accent-glass web:shadow-button" : `border-line bg-card ${glass}`}`}
+      className={`min-h-[44px] justify-center border-2 px-3.5 ${selected ? "border-ink bg-ink" : "border-line"}`}
     >
-      <Text className={selected ? "font-semibold text-on-accent" : "font-medium text-ink"}>{label}</Text>
+      <Text className={selected ? "font-semibold text-page" : "font-medium text-ink"}>{label}</Text>
     </Press>
   );
 }
 
-/** Switches between views of one page: a glass track with the chosen tab as a brighter pane. */
+/** Switches between views of one page. */
 export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (
-    <View accessibilityRole="tablist" className={`flex-row gap-1 rounded-xl border border-line bg-card p-1 ${glass}`}>
+    <View accessibilityRole="tablist" className="flex-row border-2 border-ink">
       {options.map((o) => {
         const on = o.value === value;
         return (
-          <Press
+          <Pressable
             key={o.value}
             accessibilityRole="tab"
             accessibilityLabel={o.label}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            grow
-            className={`min-h-[40px] items-center justify-center rounded-lg border ${on ? "border-hi-line bg-glass-hi web:shadow-hi" : "border-transparent"}`}
+            className={`min-h-[44px] flex-1 items-center justify-center ${on ? "bg-ink" : "active:bg-raised"}`}
           >
-            <Text className={`font-semibold ${on ? "text-ink" : "text-muted"}`}>{o.label}</Text>
-          </Press>
+            <Text className={`font-semibold ${on ? "text-page" : "text-ink"}`}>{o.label}</Text>
+          </Pressable>
         );
       })}
     </View>
@@ -281,32 +320,28 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 export function Banner({ tone = "info", children }: { tone?: "info" | "ok" | "bad"; children: ReactNode }) {
-  const styles = {
-    info: { box: "border-accent-line bg-accent-soft", text: "text-soft-text" },
-    ok: { box: "border-ok/40 bg-ok-soft", text: "text-ok" },
-    bad: { box: "border-bad/50 bg-bad-soft", text: "text-bad" },
-  }[tone];
+  const box = { info: "border-accent bg-accent-soft", ok: "border-ok bg-ok-soft", bad: "border-bad bg-bad-soft" }[tone];
   return (
-    <Animated.View entering={FadeInDown.duration(300).easing(ease).reduceMotion(ReduceMotion.System)}>
-      <View accessibilityRole={tone === "bad" ? "alert" : undefined} className={`rounded-xl border p-3 ${glass} ${styles.box}`}>
-        <Text className={`text-sm leading-5 ${styles.text}`}>{children}</Text>
-      </View>
-    </Animated.View>
+    <View accessibilityRole={tone === "bad" ? "alert" : undefined} className={`border-2 p-3 ${box}`}>
+      <Text className="text-sm leading-5 text-ink">{children}</Text>
+    </View>
   );
 }
 
 /** Progress through the three sign-up steps. */
 export function Steps({ current, label }: { current: 1 | 2 | 3; label: string }) {
   return (
-    <View className="gap-2">
-      <View className="flex-row gap-1">
+    <View className="flex-row items-center gap-3">
+      <Text className="font-display text-[30px] leading-[26px] text-ink">
+        {current}
+        <Text className="font-display text-[30px] leading-[26px] text-muted">/3</Text>
+      </Text>
+      <View accessibilityElementsHidden importantForAccessibility="no" className="flex-row gap-1">
         {[1, 2, 3].map((step) => (
-          <View key={step} className={`h-1 flex-1 rounded-full ${step <= current ? "bg-accent" : "bg-line"}`} />
+          <View key={step} className={`h-3 w-3 ${step <= current ? "bg-accent" : "bg-raised"}`} />
         ))}
       </View>
-      <Muted>
-        Step {current} of 3 · {label}
-      </Muted>
+      <Text className="flex-1 text-sm text-muted">{label}</Text>
     </View>
   );
 }

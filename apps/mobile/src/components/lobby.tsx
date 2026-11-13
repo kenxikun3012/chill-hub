@@ -1,16 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useId, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Svg, { Defs, Pattern, Rect } from "react-native-svg";
 import { Text } from "./text";
 import { nextOccurrence, rankRange, startLabel, type Lobby, type LobbyGame, type Named } from "../lib/lobby";
-import { useColors, glass } from "../lib/theme";
-import Animated from "react-native-reanimated";
-import { LiveDot, Press, rise } from "./motion";
-import { Button, Chip, Field, Muted, SlotBar, Tag } from "./ui";
+import { useColors } from "../lib/theme";
+import { Press } from "./motion";
+import { Button, Chip, Field, Muted, SlotBar } from "./ui";
 
 /** "VAL" for Valorant, "ML" for Mobile Legends: a short mark for the game tile. */
-const GAME_MARKS: Record<string, string> = { "PUBG Mobile": "PUBG", "Chess.com": "CC", "Dota 2": "D2" };
+const GAME_MARKS: Record<string, string> = { "PUBG Mobile": "PUBG", "Chess.com": "CC", "Dota 2": "D2", "Mobile Legends: Bang Bang": "ML", "Honor of Kings": "HOK", "League of Legends": "LOL" };
 
 function gameMark(name: string) {
   if (GAME_MARKS[name]) return GAME_MARKS[name];
@@ -18,58 +18,84 @@ function gameMark(name: string) {
   return (words.length > 1 ? words.map((w) => w[0]).join("") : name.slice(0, 3)).toUpperCase().slice(0, 4);
 }
 
-export function LobbyCard({ lobby, index = 0 }: { lobby: Lobby; index?: number }) {
+/**
+ * The square that stands for a game: its short mark on a field of dither dots, violet while the lobby is live.
+ * When the club has artwork for a game, this is the one place to show it instead.
+ */
+export function GameTile({ name, live, size = 60 }: { name: string; live?: boolean; size?: number }) {
+  const colors = useColors();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }} className={`items-center justify-center ${live ? "bg-accent" : "bg-ink"}`}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <Pattern id={uid} width={6} height={6} patternUnits="userSpaceOnUse">
+            <Rect x={0} y={0} width={2} height={2} fill={live ? colors.onAccent : colors.page} />
+          </Pattern>
+        </Defs>
+        <Rect x={0} y={0} width={size} height={size} fill={`url(#${uid})`} />
+      </Svg>
+      <View className={`px-1 ${live ? "bg-accent" : "bg-ink"}`}>
+        <Text className={`font-display text-[30px] leading-[26px] ${live ? "text-on-accent" : "text-page"}`}>{gameMark(name)}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** One lobby in a list: the game, who it needs, when it starts, and the seat count as the loudest thing in the row. */
+export function LobbyCard({ lobby }: { lobby: Lobby; index?: number }) {
   const title = `${lobby.game.name} · ${lobby.mode.name}`;
   const colors = useColors();
-  const live = ["Started", "Starts now"].includes(startLabel(lobby.startsAt));
-  const tags = [rankRange(lobby), ...lobby.neededRoles.map((r) => `Needs ${r.name}`)];
+  const when = startLabel(lobby.startsAt);
+  const live = ["Started", "Starts now"].includes(when);
+  const needs = [rankRange(lobby), ...lobby.neededRoles.map((r) => `needs ${r.name}`), lobby.voiceChat ? "voice" : "no voice"].join(" · ");
+  const host = lobby.viewer.isHost ? "You're the host" : `Host ${lobby.host.displayName ?? "unknown"}${lobby.viewer.isMember ? " · you're in" : ""}`;
   return (
-    <Animated.View entering={rise(index)}>
-    <Press
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${title}`}
-      onPress={() => router.push(`/lobby/${lobby.id}`)}
-      className={`gap-2.5 rounded-2xl border border-line bg-card px-4 py-3.5 active:bg-raised ${glass}`}
-    >
-      <View className="flex-row items-center gap-3">
-        <View accessibilityElementsHidden importantForAccessibility="no" className="h-11 w-11 items-center justify-center rounded-xl border border-accent-line bg-accent-soft">
-          <Text className="font-display text-sm text-soft-text">{gameMark(lobby.game.name)}</Text>
-        </View>
+    <View>
+      <Press
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${title}, ${lobby.memberCount} of ${lobby.capacity} players, ${when}`}
+        onPress={() => router.push(`/lobby/${lobby.id}`)}
+        className="flex-row items-center gap-3 border-b border-line py-3 active:bg-raised"
+      >
+        <GameTile name={lobby.game.name} live={live} />
         <View className="flex-1 gap-0.5">
           <View className="flex-row items-center gap-1.5">
-            <Text className="font-bold text-ink">{title}</Text>
-            {lobby.visibility === "private" ? <Ionicons name="lock-closed" size={14} color={colors.muted} accessibilityLabel="Private" /> : null}
+            <Text numberOfLines={2} className="shrink text-[15px] font-semibold leading-5 text-ink">
+              {title}
+            </Text>
+            {lobby.visibility === "private" ? <Ionicons name="lock-closed" size={13} color={colors.muted} accessibilityLabel="Private" /> : null}
           </View>
-          <View className="flex-row items-center gap-1.5">
-            {live ? <LiveDot /> : null}
-            <Muted>
-              {startLabel(lobby.startsAt)} · {lobby.voiceChat ? "Voice" : "No voice"}
-            </Muted>
+          <Text numberOfLines={1} className="text-xs leading-4 text-muted">
+            {needs}
+          </Text>
+          <Text numberOfLines={1} className="text-xs leading-4 text-muted">
+            {host}
+          </Text>
+          <View className="mt-1 flex-row items-center gap-2">
+            {live ? (
+              <View className="bg-accent px-1.5">
+                <Text className="font-display text-xl leading-5 text-on-accent">Live now</Text>
+              </View>
+            ) : (
+              <Text className="font-display text-xl leading-5 text-ink">{when}</Text>
+            )}
+            {lobby.viewer.isMember && lobby.lobbyCode ? (
+              <Text selectable className="font-mono text-sm text-accent-text">
+                {lobby.lobbyCode}
+              </Text>
+            ) : null}
           </View>
         </View>
         <View className="items-end gap-1.5">
-          <Text className="font-bold text-ink">
-            {lobby.memberCount}/{lobby.capacity}
+          <Text className="font-display text-[60px] leading-[46px] text-ink">
+            {lobby.memberCount}
+            <Text className="font-display text-[60px] leading-[46px] text-muted">/{lobby.capacity}</Text>
           </Text>
           <SlotBar taken={lobby.memberCount} total={lobby.capacity} />
         </View>
-      </View>
-      <View className="flex-row flex-wrap gap-1.5">
-        {tags.map((t) => (
-          <Tag key={t}>{t}</Tag>
-        ))}
-      </View>
-      <Muted>
-        {lobby.viewer.isHost ? "You're the host" : lobby.viewer.isMember ? `Host ${lobby.host.displayName ?? "unknown"} · you're in` : `Host ${lobby.host.displayName ?? "unknown"}`}
-      </Muted>
-      {lobby.viewer.isMember && lobby.lobbyCode ? (
-        <View className="flex-row items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2">
-          <Text className="text-sm text-muted">Code</Text>
-          <Text className="font-mono text-base font-bold tracking-widest text-live">{lobby.lobbyCode}</Text>
-        </View>
-      ) : null}
-    </Press>
-    </Animated.View>
+      </Press>
+    </View>
   );
 }
 
@@ -87,7 +113,7 @@ export function ChipGroup<T extends string | number>({
 }) {
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium text-ink">{label}</Text>
+      <Text className="text-sm font-semibold text-ink">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((o) => (
           <Chip key={o.value} label={o.label} selected={o.value === value} onPress={() => onChange(o.value === value ? null : o.value)} />
@@ -128,7 +154,7 @@ export function LobbyNeedsFields({
   return (
     <>
       <View className="gap-2">
-        <Text className="text-sm font-medium text-ink">Players needed (besides you)</Text>
+        <Text className="text-sm font-semibold text-ink">Players needed (besides you)</Text>
         <View className="flex-row items-center gap-3">
           <Button title="−" variant="secondary" disabled={needs.playersNeeded <= minPlayersNeeded} onPress={() => set({ playersNeeded: needs.playersNeeded - 1 })} />
           <Text accessibilityLiveRegion="polite" className="w-8 text-center text-lg font-semibold text-ink">
@@ -146,7 +172,7 @@ export function LobbyNeedsFields({
       ) : null}
       {game.roles.length ? (
       <View className="gap-2">
-        <Text className="text-sm font-medium text-ink">Roles needed</Text>
+        <Text className="text-sm font-semibold text-ink">Roles needed</Text>
         <View className="flex-row flex-wrap gap-2">
           {game.roles.map((role) => (
             <Chip
@@ -164,7 +190,7 @@ export function LobbyNeedsFields({
       </View>
       ) : null}
       <View className="flex-row flex-wrap items-center gap-2">
-        <Text className="text-sm font-medium text-ink">Voice chat</Text>
+        <Text className="text-sm font-semibold text-ink">Voice chat</Text>
         <Chip label={needs.voiceChat ? "Voice on" : "No voice"} selected={needs.voiceChat} onPress={() => set({ voiceChat: !needs.voiceChat })} />
       </View>
       <Field label="Note" value={needs.note} onChangeText={(note) => set({ note })} maxLength={300} multiline placeholder="e.g. Chill games, mic required" />
@@ -186,7 +212,7 @@ export function StartTimeField({ onChange, keepLabel }: { onChange: (start: { ki
 
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium text-ink">Start</Text>
+      <Text className="text-sm font-semibold text-ink">Start</Text>
       <View className="flex-row flex-wrap gap-2">
         {keepLabel ? <Chip label={keepLabel} selected={mode === "keep"} onPress={() => choose("keep")} /> : null}
         <Chip label="Now" selected={mode === "now"} onPress={() => choose("now")} />
@@ -222,16 +248,16 @@ export function GamesButton({ count, open, onPress }: { count: number; open: boo
       accessibilityState={{ expanded: open }}
       onPress={onPress}
       grow
-      className={`h-12 flex-row items-center gap-2 rounded-lg border bg-card px-3.5 ${glass} ${count ? "border-accent-line" : "border-line"}`}
+      className={`h-12 flex-row items-center gap-2 border-2 px-3.5 ${count ? "border-accent" : "border-ink"}`}
     >
       <Text className="flex-1 font-semibold text-ink">{count ? "Games" : "All games"}</Text>
       {count ? (
-        <View className="h-[22px] min-w-[22px] items-center justify-center rounded-tag border border-accent-line bg-accent-glass px-1.5">
+        <View className="h-[22px] min-w-[22px] items-center justify-center bg-accent px-1.5">
           <Text className="text-xs font-bold text-on-accent">{count}</Text>
         </View>
       ) : null}
       <View className="h-5 w-5 items-center justify-center">
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={colors.muted} />
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={colors.ink} />
       </View>
     </Press>
   );
@@ -241,7 +267,7 @@ export function GamesButton({ count, open, onPress }: { count: number; open: boo
 export function GamesPanel({ games, selected, onChange, onDone }: { games: { id: string; name: string }[]; selected: string[]; onChange: (ids: string[]) => void; onDone: () => void }) {
   const colors = useColors();
   return (
-    <View accessibilityRole="menu" className={`overflow-hidden rounded-2xl border border-accent bg-card ${glass}`}>
+    <View accessibilityRole="menu" className="border-2 border-ink bg-card">
       {games.map((g) => {
         const on = selected.includes(g.id);
         return (
@@ -253,14 +279,14 @@ export function GamesPanel({ games, selected, onChange, onDone }: { games: { id:
             onPress={() => onChange(on ? selected.filter((id) => id !== g.id) : [...selected, g.id])}
             className="min-h-[48px] flex-row items-center gap-3 border-b border-line px-3.5 active:bg-raised"
           >
-            <View className={`h-[22px] w-[22px] items-center justify-center rounded-tag ${on ? "bg-accent" : "border-2 border-line"}`}>
+            <View className={`h-[22px] w-[22px] items-center justify-center border-2 ${on ? "border-accent bg-accent" : "border-ink"}`}>
               {on ? <Ionicons name="checkmark" size={16} color={colors.onAccent} /> : null}
             </View>
             <Text className={`flex-1 ${on ? "font-bold text-ink" : "font-medium text-ink"}`}>{g.name}</Text>
           </Pressable>
         );
       })}
-      <View className="flex-row gap-2 bg-raised p-3">
+      <View className="flex-row gap-2 p-3">
         <View>
           <Button title="Clear" variant="secondary" disabled={!selected.length} onPress={() => onChange([])} />
         </View>

@@ -30,7 +30,7 @@ export default function MyProfile() {
   );
 
   return (
-    <Screen title="Profile" right={<Button title="Log out" variant="ghost" onPress={logOut} />}>
+    <Screen title="Profile">
       {error ? <Banner tone="bad">{error}</Banner> : null}
       {profile ? (
         <>
@@ -38,7 +38,8 @@ export default function MyProfile() {
           <Button title="Edit profile" variant="secondary" onPress={() => router.push("/edit-profile")} />
         </>
       ) : null}
-      <View className="flex-row justify-center gap-6">
+      <Button title="Log out" variant="secondary" onPress={logOut} />
+      <View className="flex-row flex-wrap gap-x-6 gap-y-2">
         <Link onPress={() => router.push("/terms")}>Terms</Link>
         <Link onPress={() => router.push("/privacy")}>Privacy and delete account</Link>
       </View>

@@ -5,20 +5,20 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Text } from "../../src/components/text";
 import { Avatar } from "../../src/components/profile";
-import { ChamferPanel, ScrambleText } from "../../src/components/motion";
-import { Banner, Button, Muted, Screen, Segmented, SlotBar } from "../../src/components/ui";
+import { ScrambleText } from "../../src/components/motion";
+import { Banner, Button, Muted, Screen, SectionTitle, Segmented, SlotBar } from "../../src/components/ui";
 import { api, errorMessage } from "../../src/lib/api";
 import { isActive, rankRange, startLabel, type ChatMessage, type JoinRequest, type LobbyDetail, type Page } from "../../src/lib/lobby";
 import { useLiveReload, useWatchLobby } from "../../src/lib/realtime";
 import { useSession } from "../../src/lib/session";
-import { useColors, glass } from "../../src/lib/theme";
+import { useColors, useWide } from "../../src/lib/theme";
 
 function CodeBar({ code, visibility, waiting }: { code: string | null; visibility: string; waiting: boolean }) {
   const [copied, setCopied] = useState(false);
   const colors = useColors();
   if (!code) {
     return (
-      <View className="flex-row items-center gap-2 rounded-xl border border-line bg-raised px-3 py-3">
+      <View className="flex-row items-center gap-2 border-2 border-dashed border-line px-3 py-3">
         <Ionicons name="lock-closed-outline" size={18} color={colors.muted} />
         <Text className="flex-1 text-sm text-muted">
           {waiting ? "Lobby codes are shown after an admin approves your account." : "The code is shown after the host accepts you."}
@@ -27,11 +27,10 @@ function CodeBar({ code, visibility, waiting }: { code: string | null; visibilit
     );
   }
   return (
-    <ChamferPanel fill={colors.codeGlass} stroke={colors.codeLine}>
-    <View className="flex-row items-center gap-3 px-5 py-4">
-      <View className="flex-1">
-        <Text className="text-sm font-semibold text-muted">Lobby code · {visibility}</Text>
-        <ScrambleText text={code} className="font-mono text-3xl tracking-widest text-live" />
+    <View className="flex-row items-center gap-3 bg-accent px-4 py-4">
+      <View className="flex-1 gap-1">
+        <Text className="text-sm font-semibold text-on-accent">Lobby code · {visibility}</Text>
+        <ScrambleText text={code} className="font-mono text-3xl tracking-widest text-on-accent" />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -40,15 +39,12 @@ function CodeBar({ code, visibility, waiting }: { code: string | null; visibilit
           await Clipboard.setStringAsync(code);
           setCopied(true);
         }}
-        className="min-h-[44px] flex-row items-center gap-1.5 rounded-lg border border-accent-line bg-accent-glass px-4 web:shadow-button"
+        className="min-h-[44px] flex-row items-center gap-1.5 border-2 border-on-accent px-3 active:opacity-70"
       >
         <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={colors.onAccent} />
-        <Text className="font-bold text-on-accent">
-          {copied ? "Copied" : "Copy"}
-        </Text>
+        <Text className="font-semibold text-on-accent">{copied ? "Copied" : "Copy"}</Text>
       </Pressable>
     </View>
-    </ChamferPanel>
   );
 }
 
@@ -144,7 +140,7 @@ function Chat({ lobbyId, readOnly }: { lobbyId: string; readOnly: boolean }) {
           }
           const mine = m.sender.userId === account?.id;
           return (
-            <View key={m.id} className={`max-w-[85%] gap-0.5 rounded-2xl p-2 ${mine ? "self-end border border-accent-line bg-accent-glass" : "self-start border border-line bg-card"}`}>
+            <View key={m.id} className={`max-w-[85%] gap-0.5 p-2 ${mine ? "self-end bg-accent" : "self-start bg-raised"}`}>
               {mine ? null : <Text className="text-xs font-semibold text-muted">{m.sender.displayName ?? "Player"}</Text>}
               <Text selectable className={mine ? "text-on-accent" : "text-ink"}>
                 {m.body}
@@ -167,7 +163,7 @@ function Chat({ lobbyId, readOnly }: { lobbyId: string; readOnly: boolean }) {
             onChangeText={setText}
             onSubmitEditing={send}
             maxLength={1000}
-            className="min-h-[48px] flex-1 rounded-lg border border-line bg-card px-3 text-base text-ink"
+            className="min-h-[48px] flex-1 border-2 border-line bg-card px-3 text-base text-ink"
           />
           <Button title="Send" onPress={send} busy={sending} disabled={!text.trim()} />
         </View>
@@ -181,6 +177,7 @@ export default function LobbyPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { account, stage } = useSession();
   const waiting = stage === "pending"; // can look, but not join or see codes (ACC-06)
+  const desktop = useWide();
   const [lobby, setLobby] = useState<LobbyDetail>();
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [tab, setTab] = useState<"details" | "chat">("details");
@@ -248,7 +245,8 @@ export default function LobbyPage() {
     />
   ) : null;
 
-  if (tab === "chat") {
+  const sideChat = desktop && inLobby;
+  if (tab === "chat" && !sideChat) {
     return (
       <Screen title={title} back fixed>
         {tabs}
@@ -259,8 +257,10 @@ export default function LobbyPage() {
   }
 
   return (
-    <Screen title={title} back>
-      {tabs}
+    <Screen title={title} back wide={sideChat}>
+      <View className={sideChat ? "flex-row items-start gap-10" : "gap-4"}>
+      <View className={sideChat ? "flex-1 gap-4" : "gap-4"}>
+      {sideChat ? null : tabs}
       {error ? <Banner tone="bad">{error}</Banner> : null}
       {waiting ? <Banner>Waiting for approval. You can look around, but you can't join a lobby yet.</Banner> : null}
       {active ? (
@@ -274,16 +274,14 @@ export default function LobbyPage() {
 
       {isHost && requests.length ? (
         <View className="gap-2">
-          <Text accessibilityRole="header" className="font-display text-xs uppercase tracking-widest text-muted">
-            Join requests ({requests.length})
-          </Text>
+          <SectionTitle>Join requests ({requests.length})</SectionTitle>
           {requests.map((r) => {
             const a = r.player.inGameAccount;
             const about = [a?.rank?.name, a?.preferredRoles.map((role) => role.name).join(", "), r.player.reputation ? `${r.player.reputation.good} thumbs-up` : null, r.player.reputation?.noShow ? `${r.player.reputation.noShow} no-shows` : null]
               .filter(Boolean)
               .join(" · ");
             return (
-              <View key={r.id} className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+              <View key={r.id} className="gap-2 border-2 border-line p-3">
                 <Text className="font-semibold text-ink" onPress={() => router.push(`/players/${r.player.userId}`)}>
                   {r.player.displayName ?? "Player"}
                 </Text>
@@ -298,12 +296,16 @@ export default function LobbyPage() {
         </View>
       ) : null}
 
-      <View className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
-        <View className="flex-row items-center justify-between">
-          <Text className="font-bold text-ink">
-            Players {lobby.memberCount}/{lobby.capacity}
-          </Text>
-          <SlotBar taken={lobby.memberCount} total={lobby.capacity} />
+      <View className="gap-3">
+        <View className="flex-row items-end justify-between border-b-2 border-ink pb-2">
+          <SectionTitle>Players</SectionTitle>
+          <View className="items-end gap-1.5">
+            <Text className="font-display text-[50px] leading-[40px] text-ink">
+              {lobby.memberCount}
+              <Text className="font-display text-[50px] leading-[40px] text-muted">/{lobby.capacity}</Text>
+            </Text>
+            <SlotBar taken={lobby.memberCount} total={lobby.capacity} />
+          </View>
         </View>
         {lobby.members.map((m) => {
           const name = m.displayName ?? "Player";
@@ -332,9 +334,18 @@ export default function LobbyPage() {
         ) : null}
       </View>
 
-      <Muted>Rank: {rankRange(lobby)}</Muted>
-      <Muted>Voice: {lobby.voiceChat ? "On" : "No voice"}</Muted>
-      {lobby.note ? <Muted>Note: {lobby.note}</Muted> : null}
+      <View>
+        {[
+          ["Rank", rankRange(lobby)],
+          ["Voice", lobby.voiceChat ? "On" : "No voice"],
+          ...(lobby.note ? [["Note", lobby.note]] : []),
+        ].map(([label, value]) => (
+          <View key={label} className="flex-row gap-4 border-b border-line py-2">
+            <Text className="w-14 text-sm text-muted">{label}</Text>
+            <Text className="flex-1 text-sm text-ink">{value}</Text>
+          </View>
+        ))}
+      </View>
 
       {active && !waiting && !inLobby && lobby.visibility === "public" ? (
         <Button title={hasSlot ? "Take a slot" : "Lobby is full"} disabled={!hasSlot} busy={busy} onPress={() => act(() => api(`/lobbies/${id}/members`, { method: "POST" }))} />
@@ -361,6 +372,14 @@ export default function LobbyPage() {
           <ConfirmButton title="Close lobby" confirm="Tap again to close" onConfirm={() => act(() => api(`/lobbies/${id}`, { method: "PATCH", body: { status: "closed" } }))} />
         </>
       ) : null}
+      </View>
+      {sideChat ? (
+        <View className="h-[620px] w-[400px] gap-3 border-l-2 border-ink pl-10">
+          <SectionTitle>Chat</SectionTitle>
+          <Chat lobbyId={lobby.id} readOnly={!active} />
+        </View>
+      ) : null}
+      </View>
     </Screen>
   );
 }

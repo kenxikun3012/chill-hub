@@ -1,4 +1,3 @@
-import { glass } from "../../src/lib/theme";
 import { lobbyCodeSchema } from "@chill-hub/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -18,7 +17,7 @@ function VisibilityChoice({ title, text, selected, onPress }: { title: string; t
       accessibilityLabel={title}
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`gap-0.5 rounded-2xl border p-3 ${selected ? "border-accent-line bg-accent-soft" : "border-line bg-card"} ${glass}`}
+      className={`gap-0.5 border-2 p-3 ${selected ? "border-ink bg-raised" : "border-line"}`}
     >
       <Text className="font-semibold text-ink">{title}</Text>
       <Muted>{text}</Muted>
@@ -113,7 +112,7 @@ export default function CreateLobby() {
   }
 
   return (
-    <Screen title="Create lobby">
+    <Screen title="Create">
       {limit && full ? <Banner tone="bad">{`You're already in ${limit.used} of ${limit.max} allowed lobbies. Leave or close one first.`}</Banner> : null}
       {error ? <Banner tone="bad">{error}</Banner> : null}
       <ChipGroup label="Game" options={toOptions(games)} value={gameId} onChange={chooseGame} />

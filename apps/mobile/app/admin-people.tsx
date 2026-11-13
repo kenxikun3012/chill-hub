@@ -1,4 +1,3 @@
-import { glass } from "../src/lib/theme";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -42,7 +41,7 @@ function PersonRow({ person, onAct, busy }: { person: Person; onAct: (action: Ac
   const canSuspend = person.status === "approved" && !staff;
   const canReinstate = person.status === "suspended" || person.status === "banned";
   return (
-    <View className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+    <View className="gap-2 border-2 border-line p-3">
       <Text className="font-semibold text-ink">{person.profile?.displayName ?? person.name}</Text>
       <Muted>
         {person.name} · {person.email}
@@ -168,7 +167,7 @@ function Lobbies() {
       {error ? <Banner tone="bad">{error}</Banner> : null}
       {notice ? <Banner tone="ok">{notice}</Banner> : null}
       {items.map((l) => (
-        <View key={l.id} className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+        <View key={l.id} className="gap-2 border-2 border-line p-3">
           <Text className="font-semibold text-ink">
             {l.game.name} · {l.mode.name}
           </Text>

@@ -1,77 +1,86 @@
 import { Ionicons } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
-import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { ComponentProps } from "react";
+import { Pressable, View } from "react-native";
+import { Text } from "../../src/components/text";
 import { isStaffAccount, useSession } from "../../src/lib/session";
-import { useColors } from "../../src/lib/theme";
+import { useColors, useWide } from "../../src/lib/theme";
 
-/** Main navigation: a floating glass dock. Students waiting for approval only get Home and Lobbies, to look around. Knowledge joins when it's built. */
+type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
+
+const ICONS: Record<string, [off: keyof typeof Ionicons.glyphMap, on: keyof typeof Ionicons.glyphMap]> = {
+  home: ["home-outline", "home"],
+  lobbies: ["game-controller-outline", "game-controller"],
+  create: ["add-circle-outline", "add-circle"],
+  profile: ["person-outline", "person"],
+};
+
+/** The main navigation: a labelled bar along the bottom on phones, a side rail on a desktop browser. The current tab is a solid violet block. */
+function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
+  const colors = useColors();
+  const desktop = useWide();
+  const items = state.routes.map((route, index) => {
+    const on = state.index === index;
+    const label = descriptors[route.key]?.options.title ?? route.name;
+    const icon = ICONS[route.name] ?? ICONS.home!;
+    return (
+      <Pressable
+        key={route.key}
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: on }}
+        onPress={() => navigateToTab(route.key)}
+        className={
+          desktop
+            ? `h-12 flex-row items-center gap-3 px-4 ${on ? "bg-accent" : "hover:bg-raised"}`
+            : `h-[60px] flex-1 items-center justify-center gap-1 ${on ? "bg-accent" : "active:bg-raised"}`
+        }
+      >
+        <Ionicons name={on ? icon[1] : icon[0]} size={desktop ? 20 : 22} color={on ? colors.onAccent : colors.muted} />
+        <Text className={`${desktop ? "text-[15px]" : "text-[11px]"} font-semibold ${on ? "text-on-accent" : "text-muted"}`}>{label}</Text>
+      </Pressable>
+    );
+  });
+  if (desktop) {
+    return (
+      <View accessibilityRole="tablist" className="w-[232px] gap-1 border-r-2 border-ink bg-page px-4 py-6">
+        <Text className="mb-6 px-2 font-display text-[50px] leading-[38px] text-ink">Chill{"\n"}Hub</Text>
+        {items}
+      </View>
+    );
+  }
+  return (
+    <View accessibilityRole="tablist" style={{ paddingBottom: insets.bottom }} className="flex-row border-t-2 border-ink bg-page">
+      {items}
+    </View>
+  );
+}
+
+/** Students waiting for approval only get Home and Lobbies, to look around. Knowledge joins when it's built. */
 export default function TabsLayout() {
   const { account, stage } = useSession();
   const approved = stage === "approved";
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  const desktop = useWide();
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        animation: "fade",
+        animation: "none",
         sceneStyle: { backgroundColor: colors.page },
-        tabBarActiveTintColor: colors.accentText,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarActiveBackgroundColor: colors.glassHi,
-        tabBarStyle: {
-          position: "absolute",
-          left: 12,
-          right: 12,
-          bottom: Math.max(insets.bottom, 10),
-          height: 64,
-          paddingTop: 6,
-          paddingBottom: 6,
-          paddingHorizontal: 6,
-          borderRadius: 22,
-          borderTopWidth: 1,
-          borderWidth: 1,
-          borderColor: colors.line,
-          borderTopColor: colors.line,
-          backgroundColor: "transparent",
-          elevation: 0,
-          overflow: "hidden",
-        },
-        tabBarItemStyle: { borderRadius: 16, marginHorizontal: 2, overflow: "hidden" },
-        tabBarBackground: () => (
-          <View style={StyleSheet.absoluteFill}>
-            <BlurView tint={colors.blurTint} intensity={60} style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.dock }]} />
-          </View>
-        ),
-        // Icons only; each tab still has its name for screen readers.
-        tabBarShowLabel: false,
-        tabBarIconStyle: { marginTop: 0 },
+        tabBarPosition: desktop ? "left" : "bottom",
       }}
     >
-      <Tabs.Screen
-        name="home"
-        options={{ title: "Home", tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={color as string} size={size} /> }}
-      />
+      <Tabs.Screen name="home" options={{ title: "Home" }} />
       <Tabs.Protected guard={!isStaffAccount(account)}>
-        <Tabs.Screen
-          name="lobbies"
-          options={{ title: "Lobbies", tabBarIcon: ({ color, size }) => <Ionicons name="game-controller-outline" color={color as string} size={size} /> }}
-        />
+        <Tabs.Screen name="lobbies" options={{ title: "Lobbies" }} />
       </Tabs.Protected>
       <Tabs.Protected guard={approved && !isStaffAccount(account)}>
-        <Tabs.Screen
-          name="create"
-          options={{ title: "Create", tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color as string} size={size} /> }}
-        />
+        <Tabs.Screen name="create" options={{ title: "Create" }} />
       </Tabs.Protected>
       <Tabs.Protected guard={approved}>
-        <Tabs.Screen
-          name="profile"
-          options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color as string} size={size} /> }}
-        />
+        <Tabs.Screen name="profile" options={{ title: "Profile" }} />
       </Tabs.Protected>
     </Tabs>
   );

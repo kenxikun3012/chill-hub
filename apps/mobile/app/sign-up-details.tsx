@@ -102,9 +102,9 @@ export default function SignUpDetails() {
               accessibilityLabel={g.name}
               accessibilityState={{ selected: g.id === gameId }}
               onPress={() => setGameId(g.id)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${g.id === gameId ? "border-accent bg-accent-soft" : "border-line bg-card"}`}
+              className={`min-h-[44px] justify-center border-2 px-3.5 ${g.id === gameId ? "border-ink bg-ink" : "border-line"}`}
             >
-              <Text className={g.id === gameId ? "font-semibold text-accent-text" : "text-ink"}>{g.name}</Text>
+              <Text className={g.id === gameId ? "font-semibold text-page" : "font-medium text-ink"}>{g.name}</Text>
             </Pressable>
           ))}
         </View>

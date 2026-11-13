@@ -6,7 +6,7 @@ import { ActivityIndicator, Platform, View } from "react-native";
 import { useFonts } from "expo-font";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
-import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk";
+import { Jersey10_400Regular } from "@expo-google-fonts/jersey-10";
 import { useColors } from "../src/lib/theme";
 import { listenForPush, registerForPush } from "../src/lib/push";
 import { RealtimeProvider } from "../src/lib/realtime";
@@ -76,7 +76,7 @@ function Routes() {
 }
 
 export default function RootLayout() {
-  const [fontsReady] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, SpaceGrotesk_600SemiBold, JetBrainsMono_700Bold });
+  const [fontsReady] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Jersey10_400Regular, JetBrainsMono_700Bold });
   if (!fontsReady) return null;
   return (
     <SessionProvider>

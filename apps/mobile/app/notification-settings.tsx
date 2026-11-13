@@ -4,7 +4,7 @@ import { Text } from "../src/components/text";
 import { Banner, Muted, Screen } from "../src/components/ui";
 import { api, errorMessage } from "../src/lib/api";
 import { isStaffAccount, useSession } from "../src/lib/session";
-import { useColors, glass } from "../src/lib/theme";
+import { useColors } from "../src/lib/theme";
 
 type Channel = "push" | "email" | "inApp";
 
@@ -63,7 +63,7 @@ export default function NotificationSettings() {
         .map((p) => {
           const group = GROUPS[p.group]!;
           return (
-            <View key={p.group} className={`gap-2 rounded-2xl border border-line bg-card p-3 ${glass}`}>
+            <View key={p.group} className="gap-2 border-2 border-line p-3">
               <Text accessibilityRole="header" className="font-semibold text-ink">
                 {group.title}
               </Text>
