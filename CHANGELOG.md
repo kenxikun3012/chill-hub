@@ -4,6 +4,17 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Knowledge sharing, part 1: guides and news (2026-11-13)
+
+- New **Knowledge** tab with Guides and News. Search by keyword, filter by game, and order by newest or most upvoted (KNO-05).
+- Any approved player can write a guide, optionally tagged with a game. News is published by admins, organizers and moderators (KNO-01, KNO-04).
+- Text is written in Markdown with a Preview: headings, lists, bold, italic, inline code and links. It is drawn as plain text components, never as HTML. No images yet; they wait for file storage.
+- Upvotes: one per person, can be taken back, not on your own post (KNO-03).
+- Authors edit and delete their own posts. Moderators and admins can hide a post, which leaves it visible only to its author and the staff, or delete it (KNO-06).
+- Students waiting for approval and suspended users can read but not write or upvote (ACC-06, MOD-06).
+- New `/posts` endpoints, tables `posts` and `post_votes` (migration `20261113171127_knowledge_posts`), and 9 new tests.
+- Not in this part: Q&A, comments, images, news on Home, and reporting a post.
+
 ### Pixel Specimen restyle (2026-11-13)
 
 - Replaces the liquid glass look. Flat colours only: near-black or light grey ground, off-white or black text, and one violet for the main action, live lobbies, seats and codes. No gradients, glow, blur, shadows or rounded corners. Cyan is gone.

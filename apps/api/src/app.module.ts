@@ -16,6 +16,8 @@ import { LobbiesService } from "./modules/lobbies/lobbies.service";
 import { LobbyChatService } from "./modules/lobbies/lobby-chat.service";
 import { LobbyMembersService } from "./modules/lobbies/lobby-members.service";
 import { NotificationsController } from "./modules/notifications/notifications.controller";
+import { PostsController } from "./modules/posts/posts.controller";
+import { PostsService } from "./modules/posts/posts.service";
 import { ProfilesController } from "./modules/profiles/profiles.controller";
 import { ProfilesService } from "./modules/profiles/profiles.service";
 import { RatingsService } from "./modules/ratings/ratings.service";
@@ -35,6 +37,7 @@ import { SettingsController } from "./modules/settings/settings.controller";
     GamesController,
     LobbiesController,
     SettingsController,
+    PostsController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -49,6 +52,7 @@ import { SettingsController } from "./modules/settings/settings.controller";
     LobbyMembersService,
     LobbyChatService,
     RatingsService,
+    PostsService,
   ],
 })
 export class AppModule {}

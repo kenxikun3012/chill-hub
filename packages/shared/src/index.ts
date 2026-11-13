@@ -6,4 +6,6 @@ export * from "./users.js";
 export * from "./profiles.js";
 export * from "./lobbies.js";
 export * from "./notifications.js";
+export * from "./posts.js";
+export * from "./markdown.js";
 export * from "./settings.js";

@@ -12,6 +12,7 @@ const ICONS: Record<string, [off: keyof typeof Ionicons.glyphMap, on: keyof type
   home: ["home-outline", "home"],
   lobbies: ["game-controller-outline", "game-controller"],
   create: ["add-circle-outline", "add-circle"],
+  knowledge: ["book-outline", "book"],
   profile: ["person-outline", "person"],
 };
 
@@ -56,7 +57,7 @@ function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps
   );
 }
 
-/** Students waiting for approval only get Home and Lobbies, to look around. Knowledge joins when it's built. */
+/** Students waiting for approval only get Home, Lobbies and Knowledge, to look around. */
 export default function TabsLayout() {
   const { account, stage } = useSession();
   const approved = stage === "approved";
@@ -79,6 +80,7 @@ export default function TabsLayout() {
       <Tabs.Protected guard={approved && !isStaffAccount(account)}>
         <Tabs.Screen name="create" options={{ title: "Create" }} />
       </Tabs.Protected>
+      <Tabs.Screen name="knowledge" options={{ title: "Knowledge" }} />
       <Tabs.Protected guard={approved}>
         <Tabs.Screen name="profile" options={{ title: "Profile" }} />
       </Tabs.Protected>

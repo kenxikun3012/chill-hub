@@ -6,6 +6,7 @@ import { Banner, Button, Empty, Muted, Screen } from "../src/components/ui";
 import { api, errorMessage } from "../src/lib/api";
 import type { Page } from "../src/lib/lobby";
 import { useLiveReload, useRealtime } from "../src/lib/realtime";
+import { ago } from "../src/lib/posts";
 import { isStaffAccount, useSession } from "../src/lib/session";
 
 interface Notification {
@@ -15,14 +16,6 @@ interface Notification {
   data: { lobbyId?: string; rate?: string } | null;
   readAt: string | null;
   createdAt: string;
-}
-
-function ago(date: string) {
-  const minutes = Math.floor((Date.now() - new Date(date).getTime()) / 60_000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
-  return new Date(date).toLocaleDateString();
 }
 
 /** The inbox (NOT-04). */
