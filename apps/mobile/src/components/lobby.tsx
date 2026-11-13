@@ -42,6 +42,17 @@ export function GameTile({ name, live, size = 60 }: { name: string; live?: boole
   );
 }
 
+/** A player's thumbs-up total (REP-02), shown beside a host's name. */
+export function ThumbsUp({ count }: { count: number }) {
+  const colors = useColors();
+  return (
+    <View accessible accessibilityLabel={`${count} thumbs-up`} className="flex-row items-center gap-1 border border-line px-1.5">
+      <Ionicons name="thumbs-up" size={11} color={colors.accentText} />
+      <Text className="text-xs font-bold text-ink">{count}</Text>
+    </View>
+  );
+}
+
 /** One lobby in a list: the game, who it needs, when it starts, and the seat count as the loudest thing in the row. */
 export function LobbyCard({ lobby }: { lobby: Lobby; index?: number }) {
   const title = `${lobby.game.name} · ${lobby.mode.name}`;
@@ -69,9 +80,12 @@ export function LobbyCard({ lobby }: { lobby: Lobby; index?: number }) {
           <Text numberOfLines={1} className="text-xs leading-4 text-muted">
             {needs}
           </Text>
-          <Text numberOfLines={1} className="text-xs leading-4 text-muted">
-            {host}
-          </Text>
+          <View className="flex-row items-center gap-2">
+            <Text numberOfLines={1} className="shrink text-xs leading-4 text-muted">
+              {host}
+            </Text>
+            <ThumbsUp count={lobby.host.good} />
+          </View>
           <View className="mt-1 flex-row items-center gap-2">
             {live ? (
               <View className="bg-accent px-1.5">

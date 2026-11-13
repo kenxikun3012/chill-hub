@@ -186,6 +186,7 @@ Legend: 🌐 public (no user needed) · ⏳ pending OK · 🛡 moderator/admin �
 | GET | `/lobbies/:id/join-requests` | host | Requests (`?status=pending`) with rank, roles and reputation |
 | PATCH | `/lobbies/:id/join-requests/:requestId` | host / requester | `accepted` or `declined` (host), `cancelled` (requester) |
 | GET / POST | `/lobbies/:id/messages` | members | Chat history (newest first) / send a message |
+| GET | `/lobbies/:id/ratings` | members | The rating screen: teammates who were there when it ended, my rating of each, and `openUntil` |
 | GET | `/lobbies/:id/ratings/mine` | members | My ratings in this lobby |
 | PUT | `/lobbies/:id/ratings/:rateeId` | members | Rate a teammate `{ "value": "good" \| "no_show" }` after the lobby ends |
 
@@ -213,7 +214,7 @@ Legend: 🌐 public (no user needed) · ⏳ pending OK · 🛡 moderator/admin �
 | Open lobbies more than `lobby_expiry_hours` past their start are hidden from browse (marked `expired` by a job in step 3d) | LOB-09 | `LobbiesService.list` |
 | Only the host edits; changing the code posts a system chat message and notifies members | LOB-07 | `LobbiesService.update` |
 | Closing cancels pending requests, makes chat read-only and asks everyone to rate | LOB-11, REP-01 | `LobbiesService.update` |
-| Ratings: only after the lobby ends, only between players who were in it, not yourself, changeable until `editable_until` (24 h) | REP-01, REP-03 | `RatingsService` |
+| Ratings: only after the lobby ends, only between players who were in it, not yourself, changeable until `editable_until` (24 h); new ratings only within `lobby_chat_retention_days` (7) of the end | REP-01, REP-03 | `RatingsService` |
 | Capacity and limit checks lock the lobby/user row in a transaction, so two players can't take the last slot at once | | `lockLobby()`, `lockUser()` |
 | Any email can sign up, unless admins set allowed domains | ACC-02 | `SettingsService.isEmailDomainAllowed` |
 | Sign-up needs a valid, unused student ID number and the club's join code (when set); an unverified sign-up releases its ID after the 10-minute code expires | ACC-01, 12, 13 | `AuthService.checkSignUp` |

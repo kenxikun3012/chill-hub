@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Text } from "../../src/components/text";
 import { Avatar } from "../../src/components/profile";
+import { ThumbsUp } from "../../src/components/lobby";
 import { ScrambleText } from "../../src/components/motion";
 import { Banner, Button, Muted, Screen, SectionTitle, Segmented, SlotBar } from "../../src/components/ui";
 import { api, errorMessage } from "../../src/lib/api";
@@ -268,6 +269,15 @@ export default function LobbyPage() {
       ) : (
         <Banner tone="bad">This lobby has {lobby.status === "expired" ? "expired" : "closed"}. Its code is no longer shown.</Banner>
       )}
+      {!active && inLobby && !waiting && lobby.memberCount > 1 ? (
+        <View className="gap-3 border-2 border-accent bg-accent-soft p-4">
+          <View className="gap-1">
+            <SectionTitle>How was your team?</SectionTitle>
+            <Text className="text-sm leading-5 text-ink">Give each teammate a thumbs-up or mark a no-show. Ratings are anonymous.</Text>
+          </View>
+          <Button title="Rate your team" onPress={() => router.push(`/rate/${id}`)} />
+        </View>
+      ) : null}
       <Muted>
         {startLabel(lobby.startsAt)} · {lobby.visibility === "private" ? "Private" : "Public"} · {lobby.status.replace("_", " ")}
       </Muted>
@@ -319,6 +329,7 @@ export default function LobbyPage() {
                   {you ? " (you)" : ""}
                   {m.isHost ? " · Host" : ""}
                 </Text>
+                {m.isHost ? <ThumbsUp count={lobby.host.good} /> : null}
               </Pressable>
               {isHost && active && !m.isHost ? (
                 <ConfirmButton title="Remove" confirm="Tap again" onConfirm={() => act(() => api(`/lobbies/${id}/members/${m.userId}`, { method: "DELETE" }))} />

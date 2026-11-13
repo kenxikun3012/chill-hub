@@ -153,6 +153,12 @@ export class LobbiesController {
 
   // ---------- post-match ratings ----------
 
+  /** The rating screen: my teammates from an ended lobby, with what I already chose for each. */
+  @Get(":id/ratings")
+  ratingSheet(@Param("id", { schema: idSchema }) id: string, @CurrentActor() actor: Actor) {
+    return this.ratings.sheet(id, actor);
+  }
+
   @Get(":id/ratings/mine")
   myRatings(@Param("id", { schema: idSchema }) id: string, @CurrentActor() actor: Actor) {
     return this.ratings.mine(id, actor);

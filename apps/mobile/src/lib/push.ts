@@ -51,8 +51,10 @@ export function listenForPush() {
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   });
   const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-    const lobbyId = response.notification.request.content.data?.lobbyId;
-    router.push(typeof lobbyId === "string" ? `/lobby/${lobbyId}` : "/notifications");
+    const data = response.notification.request.content.data;
+    const lobbyId = data?.lobbyId;
+    if (typeof lobbyId !== "string") router.push("/notifications");
+    else router.push(data?.rate ? `/rate/${lobbyId}` : `/lobby/${lobbyId}`);
   });
   return () => subscription.remove();
 }

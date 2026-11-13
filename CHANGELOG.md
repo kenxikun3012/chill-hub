@@ -4,6 +4,16 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 
 ## [Unreleased]: MVP-1
 
+### Pixel Specimen restyle (2026-11-13)
+
+- Replaces the liquid glass look. Flat colours only: near-black or light grey ground, off-white or black text, and one violet for the main action, live lobbies, seats and codes. No gradients, glow, blur, shadows or rounded corners. Cyan is gone.
+- Jersey 10, a pixel font, for headings and big numbers; Inter stays for reading and JetBrains Mono for lobby codes. Space Grotesk, Chakra Petch and Barlow are removed.
+- Lobbies are rows with a dithered game tile and a large seat count. Empty pages get a headline and the next step. Log out moved to the Profile tab.
+- Phones get a labelled bottom bar. A desktop browser gets a side rail, a two-column lobby list, and lobby details beside the chat.
+- Motion moves in steps: seats switch on one by one and the lobby code resolves. The fade-in entrances, glow backdrop and cut-corner panel are removed.
+- The rating screen and the "How was your team?" prompt (step 3e) use the new look, and lobby rows show the host's thumbs-up count.
+- Image generation prompts for the logo, game art, empty states and heroes: [docs/design/image-prompts.md](docs/design/image-prompts.md).
+
 ### Liquid glass restyle (2026-11-12)
 
 - New look from the Stitch design handover: soft violet and cyan light behind every screen, see-through glass cards, buttons, chips, banners and inputs, and a floating glass tab bar with the current tab in a bright pill. Space Grotesk headings, Inter text, JetBrains Mono lobby codes.
@@ -22,6 +32,12 @@ All notable changes to Chill Hub. Each entry belongs to an increment and step fr
 - `NODE_ENV` is now required and has no default, so a server that forgets it refuses to start instead of running with the `x-dev-user-id` impersonation header, the built-in secret and console-printed email codes. `.env.example` sets it, and new tests cover the production checks (review H1).
 - The website now keeps the same bearer token as the app, in `localStorage`, and sends no cookies. Cookies would not survive the website and API sitting on different sites, and with no cookies there is nothing for cross-site request forgery to use (review H2, M11). Log in again after updating.
 - Release builds of the app require `EXPO_PUBLIC_API_URL` to be an `https://` address and stop with a clear message otherwise, instead of falling back to localhost (review H3).
+### Step 3e: Post-match ratings (2026-11-07)
+
+- New **Rate your team** screen: give each teammate from an ended lobby a thumbs-up or mark a no-show. It opens from the "How was your team?" notification (inbox or push) and from a card on the closed lobby's page. Ratings stay anonymous (REP-01 to REP-03).
+- A rating can be changed for 24 hours, then locks. New ratings are taken for 7 days after the lobby ends (`lobby_chat_retention_days`). Spec v1.1.
+- `GET /lobbies/:id/ratings` returns the teammates who were there when the lobby ended, with my rating of each. Lobby responses now include the host's thumbs-up total (`host.good`), shown on lobby cards and the lobby page (REP-02).
+- Rating notifications carry `rate` in their data so the app opens the rating screen. Flagging frequent no-shows to moderators (REP-04) waits for the moderation queue.
 
 ### Sign-up rework: no college email (2026-11-06)
 

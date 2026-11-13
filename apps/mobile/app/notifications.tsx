@@ -12,7 +12,7 @@ interface Notification {
   id: string;
   title: string;
   body: string;
-  data: { lobbyId?: string } | null;
+  data: { lobbyId?: string; rate?: string } | null;
   readAt: string | null;
   createdAt: string;
 }
@@ -80,7 +80,7 @@ export default function Notifications() {
         .then(refreshUnread)
         .catch(() => undefined); // it stays unread next time
     }
-    if (n.data?.lobbyId && !isStaffAccount(account)) router.push(`/lobby/${n.data.lobbyId}`);
+    if (n.data?.lobbyId && !isStaffAccount(account)) router.push(n.data.rate ? `/rate/${n.data.lobbyId}` : `/lobby/${n.data.lobbyId}`);
   }
 
   const hasUnread = items?.some((n) => !n.readAt);

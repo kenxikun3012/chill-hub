@@ -26,7 +26,8 @@ export interface Lobby {
   voiceChat: boolean;
   startsAt: string;
   note: string | null;
-  host: { id: string; displayName: string | null };
+  /** good: the host's thumbs-up total (REP-02). */
+  host: { id: string; displayName: string | null; good: number };
   /** Null when this viewer may not see it (NFR-06). */
   lobbyCode: string | null;
   viewer: {
