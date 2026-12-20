@@ -25,7 +25,7 @@ function TimelineRow({ title, tone }: { title: string; tone: "done" | "now" | "l
  * The decision arrives as a notification, so the screen checks again by itself when one does.
  */
 export function WaitingCard() {
-  const { refresh } = useSession();
+  const { account, refresh } = useSession();
   const [checking, setChecking] = useState(false);
   useLiveReload(["notifications:changed"], () => void refresh());
 
@@ -44,11 +44,11 @@ export function WaitingCard() {
       </Muted>
       <View className="gap-3 py-2">
         <TimelineRow title="Account created" tone="done" />
-        <TimelineRow title="Email verified" tone="done" />
+        {account?.emailVerified ? <TimelineRow title="Email verified" tone="done" /> : null}
         <TimelineRow title="Admin review" tone="now" />
         <TimelineRow title="Start playing" tone="later" />
       </View>
-      <Banner>We'll email you when an admin has decided.</Banner>
+      <Banner>Check back here for the admin's decision.</Banner>
       <Button title="Check again" variant="secondary" onPress={check} busy={checking} />
     </View>
   );

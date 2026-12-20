@@ -12,6 +12,11 @@ export abstract class Mailer {
   abstract send(mail: Mail): Promise<void>;
 }
 
+/** Manual CBT decisions are available in-app. No mail is sent or printed. */
+export class DisabledMailer extends Mailer {
+  async send() {}
+}
+
 /** Development: prints the email, including any code, to the API console. Refused in production by env.ts. */
 export class ConsoleMailer extends Mailer {
   private readonly logger = new Logger("Mail");

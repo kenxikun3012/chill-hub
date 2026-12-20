@@ -47,8 +47,9 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
     private readonly mailer: Mailer,
-    @Inject(ENV) env: Env,
+    @Inject(ENV) private readonly env: Env,
   ) {
+    const manualApproval = env.CBT_SIGNUP_MODE === "manual_approval";
     this.auth = betterAuth({
       appName: "Chill Hub",
       baseURL: env.BETTER_AUTH_URL ?? `http://localhost:${env.PORT}`,
@@ -70,15 +71,17 @@ export class AuthService {
       },
       // disableOriginCheck is set because Better Auth would otherwise turn the check off when NODE_ENV=test.
       advanced: { database: { generateId: "uuid" }, disableOriginCheck: false },
-      disabledPaths: DISABLED_PATHS,
+      disabledPaths: manualApproval
+        ? [...DISABLED_PATHS, "/request-password-reset", "/reset-password", "/send-verification-email", "/verify-email"]
+        : DISABLED_PATHS,
       emailAndPassword: {
         enabled: true,
-        requireEmailVerification: true,
+        requireEmailVerification: !manualApproval,
         minPasswordLength: 8,
         maxPasswordLength: 128,
         revokeSessionsOnPasswordReset: true,
       },
-      emailVerification: { autoSignInAfterVerification: true, sendOnSignIn: true },
+      emailVerification: manualApproval ? undefined : { autoSignInAfterVerification: true, sendOnSignIn: true },
       session: { expiresIn: 30 * DAY, updateAge: DAY },
       rateLimit: {
         enabled: env.AUTH_RATE_LIMIT,
@@ -89,7 +92,7 @@ export class AuthService {
       },
       plugins: [
         bearer(),
-        emailOTP({
+        ...(manualApproval ? [] : [emailOTP({
           otpLength: 6,
           expiresIn: CODE_MINUTES * 60,
           allowedAttempts: 5,
@@ -98,7 +101,7 @@ export class AuthService {
           overrideDefaultEmailVerification: true,
           disableSignUp: true,
           sendVerificationOTP: async ({ email, otp, type }) => this.sendCode(email, otp, type),
-        }),
+        })]),
       ],
       databaseHooks: {
         user: {
@@ -131,8 +134,9 @@ export class AuthService {
    * once its code has expired, a new sign-up replaces it.
    */
   private async checkSignUp(body: SignUpBody | undefined) {
+    const manualApproval = this.env.CBT_SIGNUP_MODE === "manual_approval";
     const joinCode = typeof body?.joinCode === "string" ? body.joinCode : "";
-    if (!(await this.settings.joinCodeMatches(joinCode))) {
+    if (!(await this.settings.joinCodeMatches(joinCode, manualApproval))) {
       throw new APIError("BAD_REQUEST", { message: "That join code isn't right. Ask the club for the current code." });
     }
 
@@ -152,7 +156,7 @@ export class AuthService {
       select: { id: true, emailVerified: true, createdAt: true },
     });
     if (!holder) return;
-    if (holder.emailVerified) {
+    if (manualApproval || holder.emailVerified) {
       throw new APIError("BAD_REQUEST", { message: "This student ID is already registered. If it isn't yours, ask an admin for help." });
     }
     if (Date.now() - holder.createdAt.getTime() <= CODE_MINUTES * 60_000) {
@@ -165,6 +169,7 @@ export class AuthService {
 
   /** Sends without waiting, so response times don't reveal whether an email is registered. */
   sendInBackground(mail: Mail) {
+    if (this.env.CBT_SIGNUP_MODE === "manual_approval") return;
     this.mailer.send(mail).catch((err: unknown) => {
       this.logger.error(`Couldn't send "${mail.subject}": ${err instanceof Error ? err.message : String(err)}`);
     });

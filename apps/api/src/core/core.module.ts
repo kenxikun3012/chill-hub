@@ -1,6 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 import { ENV, loadEnv, type Env } from "../config/env";
-import { ConsoleMailer, Mailer, ResendMailer } from "../modules/auth/mailer";
+import { ConsoleMailer, DisabledMailer, Mailer, ResendMailer } from "../modules/auth/mailer";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../modules/settings/settings.service";
 import { NotificationDeliveryService } from "../modules/notifications/notification-delivery.service";
@@ -16,8 +16,10 @@ import { RealtimeBus } from "../modules/realtime/realtime-bus";
     {
       provide: Mailer,
       inject: [ENV],
-      useFactory: (env: Env) =>
-        env.RESEND_API_KEY && env.MAIL_FROM ? new ResendMailer(env.RESEND_API_KEY, env.MAIL_FROM) : new ConsoleMailer(),
+      useFactory: (env: Env) => {
+        if (env.CBT_SIGNUP_MODE === "manual_approval") return new DisabledMailer();
+        return env.RESEND_API_KEY && env.MAIL_FROM ? new ResendMailer(env.RESEND_API_KEY, env.MAIL_FROM) : new ConsoleMailer();
+      },
     },
     { provide: PushSender, inject: [ENV], useFactory: (env: Env) => new ExpoPushSender(env.EXPO_ACCESS_TOKEN) },
     RealtimeBus,

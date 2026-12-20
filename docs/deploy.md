@@ -1,5 +1,26 @@
 # Deploying Chill Hub for a closed beta
 
+## Render Free with manual approval
+
+Create a `cbt` branch in the existing Neon project. Use an empty database on that branch so Prisma can apply the full migration history. A schema-only copy can contain the tables without the migration records, so create a fresh database on the branch before running the commands below. Use that database's pooled URL for `DATABASE_URL` and direct URL for `DIRECT_URL`.
+
+Create a **Free Node Web Service** in Render, select the CBT branch from GitHub, and leave Root Directory blank.
+
+| Setting | Value |
+|---|---|
+| Build command | `npm ci --include=dev && npm run api:build` |
+| Start command | `npm run db:deploy -w @chill-hub/api && npm run start -w @chill-hub/api` |
+| Health check | `/api/v1/health` |
+| Auto-deploy | Off |
+
+Set `NODE_VERSION=22`, `NODE_ENV=production`, `DEV_AUTH=false`, `AUTH_RATE_LIMIT=true`, `JOBS_ENABLED=true`, and `CBT_SIGNUP_MODE=manual_approval`. Add both Neon URLs, a fresh `BETTER_AUTH_SECRET`, the Render HTTPS origin in `BETTER_AUTH_URL`, and the web admin origin in `CORS_ORIGINS`. Render provides `PORT`. Leave `RESEND_API_KEY` and `MAIL_FROM` unset in manual mode.
+
+After the health route confirms the database is reachable, run `npm run db:seed` and `npm run admin:create` locally with the CBT database URLs set in that terminal. Set a club join code in the web admin UI. Sign-up stays closed until the code is set. Students use an email address as their login name, and admins verify eligibility against the club roster. Students check the app for their decision. Email verification, email delivery and self-service password reset are unavailable in manual mode.
+
+Set `EXPO_PUBLIC_API_URL` to the Render HTTPS URL followed by `/api/v1` when building the web and Android clients. Verify the entire sign-up and approval flow before sending the join code.
+
+## Self-managed server
+
 Untested end to end: the Docker files were written without a Docker install to try them on. Do a dry run on a throwaway server first.
 
 ## What you need

@@ -18,6 +18,7 @@ const envSchema = z
     /** Public URL of the API. Required in production. */
     BETTER_AUTH_URL: z.url().optional(),
     AUTH_RATE_LIMIT: z.stringbool().default(true),
+    CBT_SIGNUP_MODE: z.enum(["email", "manual_approval"]).default("email"),
     /** Without these, emails are printed to the console (development only). */
     RESEND_API_KEY: z.string().min(1).optional(),
     MAIL_FROM: z.string().min(3).optional(),
@@ -37,7 +38,10 @@ const envSchema = z
     if (e.BETTER_AUTH_SECRET === LOCAL_AUTH_SECRET) {
       ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "Set a real secret in production" });
     }
-    for (const key of ["BETTER_AUTH_URL", "RESEND_API_KEY", "MAIL_FROM"] as const) {
+    const required = e.CBT_SIGNUP_MODE === "manual_approval"
+      ? ["BETTER_AUTH_URL"] as const
+      : ["BETTER_AUTH_URL", "RESEND_API_KEY", "MAIL_FROM"] as const;
+    for (const key of required) {
       if (!e[key]) ctx.addIssue({ code: "custom", path: [key], message: "Required in production" });
     }
   });

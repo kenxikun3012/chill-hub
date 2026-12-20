@@ -70,9 +70,9 @@ export class SettingsService {
   }
 
   /** Sign-up needs the club's join code when one is set. Compared in constant time and without caring about case. */
-  async joinCodeMatches(given: string): Promise<boolean> {
+  async joinCodeMatches(given: string, requireConfigured = false): Promise<boolean> {
     const required = (await this.get("signup_join_code")).toLowerCase();
-    if (!required) return true;
+    if (!required) return !requireConfigured;
     const digest = (s: string) => createHash("sha256").update(s).digest();
     return timingSafeEqual(digest(required), digest(given.trim().toLowerCase()));
   }

@@ -7,6 +7,7 @@ export interface Account {
   id: string;
   name: string;
   email: string;
+  emailVerified: boolean;
   studentIdNumber: string | null;
   status: UserStatus;
   roles: RoleName[];

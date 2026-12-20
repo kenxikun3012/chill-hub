@@ -7,14 +7,17 @@ import { Text } from "../src/components/text";
 import { useColors } from "../src/lib/theme";
 import { Banner, Button, Field, Link, Muted, PasswordField, Screen, Steps } from "../src/components/ui";
 import { api, errorMessage } from "../src/lib/api";
+import { useSession } from "../src/lib/session";
 
 interface PublicSettings {
   allowed_email_domains?: string[];
   signup_join_code_required?: boolean;
+  email_verification_required?: boolean;
 }
 
 /** Sign-up step 1: student ID number first, then the club's join code (if one is set), name, email and password. */
 export default function SignUp() {
+  const { startSession } = useSession();
   const [studentId, setStudentId] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [name, setName] = useState("");
@@ -23,6 +26,7 @@ export default function SignUp() {
   const [confirm, setConfirm] = useState("");
   const [domains, setDomains] = useState<string[]>([]);
   const [codeRequired, setCodeRequired] = useState(false);
+  const [emailVerificationRequired, setEmailVerificationRequired] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -33,7 +37,8 @@ export default function SignUp() {
     api<PublicSettings>("/settings/public")
       .then((s) => {
         setDomains(s.allowed_email_domains ?? []);
-        setCodeRequired(!!s.signup_join_code_required);
+        setCodeRequired(!!s.signup_join_code_required || s.email_verification_required === false);
+        setEmailVerificationRequired(s.email_verification_required !== false);
       })
       .catch(() => undefined); // only hints; the server still checks
   }, []);
@@ -56,7 +61,7 @@ export default function SignUp() {
 
     setBusy(true);
     try {
-      await api("/auth/sign-up/email", {
+      const result = await api<{ token: string | null }>("/auth/sign-up/email", {
         method: "POST",
         body: {
           name: name.trim(),
@@ -67,7 +72,8 @@ export default function SignUp() {
           ...(joinCode.trim() ? { joinCode: joinCode.trim() } : {}),
         },
       });
-      router.push({ pathname: "/verify-email", params: { email: parsedEmail.data } });
+      if (result.token) await startSession(result.token);
+      else router.push({ pathname: "/verify-email", params: { email: parsedEmail.data } });
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {
@@ -105,7 +111,7 @@ export default function SignUp() {
         value={email}
         onChangeText={setEmail}
         error={errors.email}
-        hint={`${domains.length ? `Must end in @${domains.join(" or @")}. ` : ""}We'll send a code to check it.`}
+        hint={`${domains.length ? `Must end in @${domains.join(" or @")}. ` : ""}${emailVerificationRequired ? "We'll send a code to check it." : "Use this email to log in. A club admin reviews your application."}`}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"

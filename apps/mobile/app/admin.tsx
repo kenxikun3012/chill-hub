@@ -72,7 +72,7 @@ function RequestPanel({ request, onDecided }: { request: QueueItem; onDecided: (
   return (
     <View className="gap-4 border-2 border-line p-4">
       <Text className="text-lg font-semibold text-ink">{request.user.name}</Text>
-      {request.user.emailVerified ? <Banner tone="ok">Email verified</Banner> : <Banner tone="bad">Email not verified</Banner>}
+      {request.user.emailVerified ? <Banner tone="ok">Email verified</Banner> : <Banner>Check the student ID against the club roster before approving.</Banner>}
       <Detail label="Student ID number" value={request.user.studentIdNumber ?? "Not given"} />
       <Detail label="Email" value={request.user.email} />
       <Detail label="Submitted" value={when(request.createdAt)} />
@@ -186,7 +186,7 @@ export default function AdminApprovals() {
   function afterDecision(name: string, decisionError?: string) {
     setSelectedId(undefined);
     setError(decisionError);
-    setNotice(decisionError ? undefined : `Decision saved for ${name}. They'll get an email.`);
+    setNotice(decisionError ? undefined : `Decision saved for ${name}.`);
     void load(status);
   }
 
